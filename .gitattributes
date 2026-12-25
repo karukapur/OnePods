@@ -1,0 +1,7 @@
+* text=auto
+android/gradlew text eol=lf
+*.bat text eol=crlf whitespace=cr-at-eol
+*.png binary
+*.mp4 binary
+*.wav binary
+*.jar binary

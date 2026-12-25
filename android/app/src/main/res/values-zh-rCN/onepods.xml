@@ -1,0 +1,15 @@
+<resources>
+    <string name="preview_notch_alert">预览展开的控件</string>
+    <string name="preview_notch_detail">仅限应用内。轻点胶囊以控制 AirPods。</string>
+    <string name="notch_expand">展开 AirPods 控件</string>
+    <string name="notch_dashboard">打开 OnePods</string>
+    <string name="notch_dismiss">关闭提醒</string>
+    <string name="notch_pending">正在切换…</string>
+    <string name="notch_error">模式未确认</string>
+    <string name="notch_offline">未连接</string>
+    <string name="notch_unknown">不可用</string>
+    <string name="live_alert_preferences">实时提醒设置</string>
+    <string name="preview_system_alert">在主屏幕上预览</string>
+    <string name="onepods_ambient">环境音</string>
+    <string name="automatic_switching">自动切换</string>
+</resources>

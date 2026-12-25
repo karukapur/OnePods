@@ -1,0 +1,15 @@
+<resources>
+    <string name="preview_notch_alert">Vista previa de controles ampliados</string>
+    <string name="preview_notch_detail">Solo en la app. Toca la cápsula para controlar los AirPods.</string>
+    <string name="notch_expand">Ampliar controles de los AirPods</string>
+    <string name="notch_dashboard">Abrir OnePods</string>
+    <string name="notch_dismiss">Cerrar aviso</string>
+    <string name="notch_pending">Cambiando…</string>
+    <string name="notch_error">Modo sin confirmar</string>
+    <string name="notch_offline">Sin conexión</string>
+    <string name="notch_unknown">No disponible</string>
+    <string name="live_alert_preferences">Ajustes de alertas en vivo</string>
+    <string name="preview_system_alert">Vista previa en la pantalla de inicio</string>
+    <string name="onepods_ambient">Ambiente</string>
+    <string name="automatic_switching">Cambio automático</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="preview_notch_alert">Перегляд розгорнутих елементів керування</string>
+    <string name="preview_notch_detail">Лише в застосунку. Торкніться капсули, щоб керувати AirPods.</string>
+    <string name="notch_expand">Розгорнути керування AirPods</string>
+    <string name="notch_dashboard">Відкрити OnePods</string>
+    <string name="notch_dismiss">Закрити сповіщення</string>
+    <string name="notch_pending">Перемикання…</string>
+    <string name="notch_error">Режим не підтверджено</string>
+    <string name="notch_offline">Не підключено</string>
+    <string name="notch_unknown">Недоступно</string>
+    <string name="live_alert_preferences">Налаштування живих сповіщень</string>
+    <string name="preview_system_alert">Перегляд на головному екрані</string>
+    <string name="onepods_ambient">Оточення</string>
+    <string name="automatic_switching">Автоматичне перемикання</string>
+</resources>

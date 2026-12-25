@@ -1,0 +1,6 @@
+<resources>
+    <color name="onepods_blue">#126DF5</color>
+    <string name="onepods_anc" translatable="false">ANC</string>
+    <string name="onepods_ambient">Ambient</string>
+    <string name="automatic_switching">Automatic switching</string>
+</resources>

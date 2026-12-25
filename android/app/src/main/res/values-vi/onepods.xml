@@ -1,0 +1,15 @@
+<resources>
+    <string name="preview_notch_alert">Xem trước bảng điều khiển mở rộng</string>
+    <string name="preview_notch_detail">Chỉ trong ứng dụng. Chạm vào viên nang để điều khiển AirPods.</string>
+    <string name="notch_expand">Mở rộng bảng điều khiển AirPods</string>
+    <string name="notch_dashboard">Mở OnePods</string>
+    <string name="notch_dismiss">Đóng thông báo</string>
+    <string name="notch_pending">Đang chuyển…</string>
+    <string name="notch_error">Chưa xác nhận chế độ</string>
+    <string name="notch_offline">Chưa kết nối</string>
+    <string name="notch_unknown">Không khả dụng</string>
+    <string name="live_alert_preferences">Cài đặt thông báo trực tiếp</string>
+    <string name="preview_system_alert">Xem trước trên màn hình chính</string>
+    <string name="onepods_ambient">Môi trường</string>
+    <string name="automatic_switching">Tự động chuyển đổi</string>
+</resources>

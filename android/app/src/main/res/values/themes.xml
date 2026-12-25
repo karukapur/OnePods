@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Base application theme. -->
+    <style name="Theme.OnePods" parent="Theme.AppCompat.DayNight">
+        <!-- Customize your light theme here. -->
+        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+         <item name="android:windowLightStatusBar" >true</item>
+         <item name="android:windowLightNavigationBar" >true</item>
+         <item name="android:statusBarColor">@android:color/transparent</item>
+         <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Theme for the transparent dialog activity -->
+
+  <style name="Theme.OnePods.AppWidgetContainerParent" parent="@android:style/Theme.DeviceDefault">
+    <item name="appWidgetRadius">32dp</item>
+    <item name="appWidgetPadding">0dp</item>
+  </style>
+
+  <style name="Theme.OnePods.AppWidgetContainer" parent="Theme.OnePods.AppWidgetContainerParent">
+    <item name="appWidgetPadding">0dp</item>
+  </style>
+    <style name="Theme.OnePods.Notch" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="preview_notch_alert">Genişletilmiş denetimleri önizle</string>
+    <string name="preview_notch_detail">Yalnızca uygulamada. AirPods’u kontrol etmek için kapsüle dokunun.</string>
+    <string name="notch_expand">AirPods denetimlerini genişlet</string>
+    <string name="notch_dashboard">OnePods’u aç</string>
+    <string name="notch_dismiss">Uyarıyı kapat</string>
+    <string name="notch_pending">Değiştiriliyor…</string>
+    <string name="notch_error">Mod doğrulanmadı</string>
+    <string name="notch_offline">Bağlı değil</string>
+    <string name="notch_unknown">Kullanılamıyor</string>
+    <string name="live_alert_preferences">Canlı uyarı ayarları</string>
+    <string name="preview_system_alert">Ana ekranda önizle</string>
+    <string name="onepods_ambient">Ortam</string>
+    <string name="automatic_switching">Otomatik geçiş</string>
+</resources>

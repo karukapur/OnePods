@@ -1,0 +1,15 @@
+<resources>
+    <string name="preview_notch_alert">Erweiterte Steuerung ansehen</string>
+    <string name="preview_notch_detail">Nur in der App. Tippe auf die Kapsel, um deine AirPods zu steuern.</string>
+    <string name="notch_expand">AirPods-Steuerung erweitern</string>
+    <string name="notch_dashboard">OnePods öffnen</string>
+    <string name="notch_dismiss">Hinweis schließen</string>
+    <string name="notch_pending">Wechseln…</string>
+    <string name="notch_error">Modus nicht bestätigt</string>
+    <string name="notch_offline">Nicht verbunden</string>
+    <string name="notch_unknown">Nicht verfügbar</string>
+    <string name="live_alert_preferences">Live-Hinweise einstellen</string>
+    <string name="preview_system_alert">Vorschau auf dem Startbildschirm</string>
+    <string name="onepods_ambient">Umgebung</string>
+    <string name="automatic_switching">Automatischer Wechsel</string>
+</resources>

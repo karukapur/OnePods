@@ -1,0 +1,25 @@
+name: Android
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android toolchain
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      - name: Build and check without signing credentials
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug assembleRelease

@@ -1,0 +1,15 @@
+<resources>
+    <string name="preview_notch_alert">預覽展開的控制項目</string>
+    <string name="preview_notch_detail">僅限 App 內。點一下膠囊來控制 AirPods。</string>
+    <string name="notch_expand">展開 AirPods 控制項目</string>
+    <string name="notch_dashboard">開啟 OnePods</string>
+    <string name="notch_dismiss">關閉提醒</string>
+    <string name="notch_pending">正在切換…</string>
+    <string name="notch_error">模式未確認</string>
+    <string name="notch_offline">未連線</string>
+    <string name="notch_unknown">無法使用</string>
+    <string name="live_alert_preferences">即時提醒設定</string>
+    <string name="preview_system_alert">在主畫面預覽</string>
+    <string name="onepods_ambient">環境音</string>
+    <string name="automatic_switching">自動切換</string>
+</resources>
