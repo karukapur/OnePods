@@ -13,12 +13,12 @@ Check the charge in each earbud, switch listening modes, and decide when your Ai
 [Download the beta](https://github.com/karukapur/OnePods/releases/tag/v1.1.0-beta.2) · [Installation](docs/installation.md) · [Compatibility](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md)
 
 <p align="center">
-  <a href="docs/images/dashboard.png"><img src="docs/images/dashboard.png" width="42%" alt="OnePods dashboard showing AirPods Pro battery levels and listening controls"></a>
+  <a href="docs/images/dashboard.png"><img src="docs/images/dashboard.png" width="42%" alt="OnePods dashboard showing both AirPods charging, case battery level and listening controls"></a>
   &nbsp;&nbsp;
-  <a href="docs/images/popup.png"><img src="docs/images/popup.png" width="42%" alt="Expanded OnePods popup on the Android home screen with Noise Cancellation selected"></a>
+  <a href="docs/images/popup.png"><img src="docs/images/popup.png" width="42%" alt="Expanded OnePods notch alert showing three glowing battery bars and Noise Cancellation selected"></a>
 </p>
 
-<p align="center"><sub>OnePods dashboard and Home screen popup. Development build shown. Tap either screenshot for full resolution.</sub></p>
+<p align="center"><sub>Connected AirPods on the dashboard and in the expanded Home screen alert. Tap either screenshot for full resolution.</sub></p>
 
 ## What you can do
 
