@@ -28,6 +28,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.RequiresApi
 import app.onepods.companion.R
+
 import java.util.concurrent.atomic.AtomicBoolean
 
 class GestureFeedback(context: Context) {

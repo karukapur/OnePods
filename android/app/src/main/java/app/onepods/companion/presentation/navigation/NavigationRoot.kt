@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import app.onepods.companion.R
 import app.onepods.companion.presentation.MaterialIcons

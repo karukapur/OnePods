@@ -52,6 +52,7 @@ import app.onepods.companion.data.Battery
 import app.onepods.companion.data.BatteryComponent
 import app.onepods.companion.data.BatteryStatus
 import app.onepods.companion.presentation.theme.OnePodsTheme
+
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 @Composable

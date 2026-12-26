@@ -7,6 +7,7 @@
  */
 
 #include "xz_private.h"
+
 #include "xz_stream.h"
 
 #ifdef XZ_USE_CRC64

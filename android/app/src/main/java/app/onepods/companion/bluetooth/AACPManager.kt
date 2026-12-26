@@ -23,6 +23,7 @@ package app.onepods.companion.bluetooth
 import android.util.Log
 import app.onepods.companion.data.Capability
 import app.onepods.companion.data.CustomEq
+
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.io.encoding.ExperimentalEncodingApi

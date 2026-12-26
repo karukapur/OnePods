@@ -1,5 +1,6 @@
 import java.util.Properties
 
+
 val appVersionName = rootProject.extra["appVersionName"] as String
 val appVersionCode = rootProject.extra["appVersionCode"] as Int
 

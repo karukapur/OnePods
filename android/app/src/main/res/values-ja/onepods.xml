@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="preview_notch_alert">拡張コントロールのプレビュー</string>
     <string name="preview_notch_detail">アプリ内のみ。カプセルをタップしてAirPodsを操作します。</string>

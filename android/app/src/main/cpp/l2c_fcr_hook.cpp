@@ -17,6 +17,7 @@
 */
 
 #include <android/log.h>
+
 #include <cstring>
 #include <string>
 #include <vector>

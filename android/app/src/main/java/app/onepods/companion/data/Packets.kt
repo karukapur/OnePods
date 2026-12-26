@@ -18,6 +18,7 @@
 
 package app.onepods.companion.data
 
+
 import android.os.Parcelable
 import android.util.Log
 import kotlinx.parcelize.Parcelize

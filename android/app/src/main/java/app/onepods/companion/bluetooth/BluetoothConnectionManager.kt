@@ -18,6 +18,7 @@
 
 package app.onepods.companion.bluetooth
 
+
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket

@@ -1,5 +1,6 @@
 package app.onepods.companion.presentation.screens.onboarding
 
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

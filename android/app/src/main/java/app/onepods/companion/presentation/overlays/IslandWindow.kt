@@ -64,6 +64,7 @@ import app.onepods.companion.data.Battery
 import app.onepods.companion.data.BatteryComponent
 import app.onepods.companion.data.BatteryStatus
 import app.onepods.companion.services.ServiceManager
+
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.abs
 

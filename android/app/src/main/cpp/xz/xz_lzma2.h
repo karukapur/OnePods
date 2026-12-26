@@ -10,6 +10,7 @@
 #ifndef XZ_LZMA2_H
 #define XZ_LZMA2_H
 
+
 /* Range coder constants */
 #define RC_SHIFT_BITS 8
 #define RC_TOP_BITS 24

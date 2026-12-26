@@ -1,5 +1,6 @@
 # Privacy
 
+
 OnePods stores preferences, device identifiers and Bluetooth pairing information locally. Bluetooth scanning and connection access support detection, battery readings, controls and switching. The app uses a foreground service for ongoing connections. It has no advertising, analytics backend or account requirement.
 
 Notification and overlay access support connection alerts and controls. Optional phone state and call handling permissions enable incoming-call switching and head gestures. Media and audio controls support playback and Conversation Awareness. System integrations may involve additional privileges. Android settings let you review or revoke access.

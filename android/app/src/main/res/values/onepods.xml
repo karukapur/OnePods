@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="onepods_blue">#126DF5</color>
     <string name="onepods_anc" translatable="false">ANC</string>

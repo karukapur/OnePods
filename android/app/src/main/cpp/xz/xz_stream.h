@@ -9,6 +9,7 @@
 #ifndef XZ_STREAM_H
 #define XZ_STREAM_H
 
+
 #if defined(__KERNEL__) && !XZ_INTERNAL_CRC32
 #	include <linux/crc32.h>
 #	undef crc32

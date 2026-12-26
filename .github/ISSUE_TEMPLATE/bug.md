@@ -2,6 +2,7 @@
 name: Device or app problem
 about: Report a problem with OnePods
 ---
+
 Phone model, Android version and skin
 
 OnePods version, earbud model and firmware

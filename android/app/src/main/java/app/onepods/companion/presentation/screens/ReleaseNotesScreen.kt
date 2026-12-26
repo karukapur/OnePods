@@ -82,6 +82,7 @@ import app.onepods.companion.data.updates.updates
 import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.OnePodsTheme
 import app.onepods.companion.presentation.theme.LocalDesignSystem
+
 import kotlin.math.min
 
 @OptIn(ExperimentalMaterial3Api::class)

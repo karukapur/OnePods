@@ -16,6 +16,7 @@
 
 #include "xz_private.h"
 
+
 /*
  * STATIC_RW_DATA is used in the pre-boot environment on some architectures.
  * See <linux/decompress/mm.h> for details.

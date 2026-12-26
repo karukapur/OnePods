@@ -1,5 +1,6 @@
 package app.onepods.companion.services
 
+
 internal fun AirPodsService.ServiceConfig.allowsAutomaticSwitch(
     trigger: String,
     connectionState: String?,

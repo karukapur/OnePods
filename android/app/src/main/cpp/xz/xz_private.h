@@ -9,6 +9,7 @@
 #ifndef XZ_PRIVATE_H
 #define XZ_PRIVATE_H
 
+
 #ifdef __KERNEL__
 #	include <linux/xz.h>
 #	include <linux/kernel.h>

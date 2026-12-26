@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import app.onepods.companion.R
 import app.onepods.companion.data.BatteryStatus
 import app.onepods.companion.presentation.theme.OnePodsTheme
+
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin

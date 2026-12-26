@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="preview_notch_alert">预览展开的控件</string>
     <string name="preview_notch_detail">仅限应用内。轻点胶囊以控制 AirPods。</string>

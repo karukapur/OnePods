@@ -1,4 +1,5 @@
 #include <jni.h>
+
 #include <pthread.h>
 #include <array>
 #include <string>

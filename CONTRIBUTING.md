@@ -1,5 +1,6 @@
 # Contributing
 
+
 Use the [build instructions](README.md#build-locally). Keep changes focused, include tests and document the Android version, earbud model and permissions used for verification. Test light and dark modes and missing battery readings. Report limitations honestly. Submit only work you can distribute under the project license.
 
 ## Release builds

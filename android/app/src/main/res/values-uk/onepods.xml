@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="preview_notch_alert">Перегляд розгорнутих елементів керування</string>
     <string name="preview_notch_detail">Лише в застосунку. Торкніться капсули, щоб керувати AirPods.</string>

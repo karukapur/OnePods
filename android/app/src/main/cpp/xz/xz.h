@@ -10,6 +10,7 @@
 #ifndef XZ_H
 #define XZ_H
 
+
 #ifdef __KERNEL__
 #	include <linux/stddef.h>
 #	include <linux/types.h>

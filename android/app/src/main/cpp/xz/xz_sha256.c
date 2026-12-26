@@ -12,6 +12,7 @@
 
 #include "xz_private.h"
 
+
 static inline uint32_t
 rotr_32(uint32_t num, unsigned amount)
 {

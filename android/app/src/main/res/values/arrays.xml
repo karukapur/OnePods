@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <resources xmlns:tools="http://schemas.android.com/tools">
     <array name="com_google_android_gms_fonts_certs">
         <item tools:ignore="PrivateResource">@array/com_google_android_gms_fonts_certs_dev</item>

@@ -9,6 +9,7 @@
 
 #include "xz_private.h"
 
+
 /*
  * The rest of the file is inside this ifdef. It makes things a little more
  * convenient when building without support for any BCJ filters.

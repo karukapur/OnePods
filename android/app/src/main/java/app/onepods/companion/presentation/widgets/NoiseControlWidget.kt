@@ -30,6 +30,7 @@ import android.widget.RemoteViews
 import app.onepods.companion.R
 import app.onepods.companion.bluetooth.AACPManager
 import app.onepods.companion.services.ServiceManager
+
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 class NoiseControlWidget : AppWidgetProvider() {

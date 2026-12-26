@@ -1,5 +1,6 @@
 package app.onepods.companion.data
 
+
 interface XposedRemotePref {
     fun isAvailable(): Boolean
 

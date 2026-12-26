@@ -1,4 +1,5 @@
 [versions]
+
 accompanistPermissions = "0.37.3"
 agp = "9.2.1"
 kotlin = "2.3.21"

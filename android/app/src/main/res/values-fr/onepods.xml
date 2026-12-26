@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="preview_notch_alert">Aperçu des commandes étendues</string>
     <string name="preview_notch_detail">Dans l’application uniquement. Touchez la capsule pour contrôler vos AirPods.</string>

@@ -19,6 +19,7 @@
 #pragma once
 #include <cstdint>
 
+
 typedef int (*HookFunType)(void *func, void *replace, void **backup);
 
 typedef void (*NativeOnModuleLoaded)(const char *name, void *handle);

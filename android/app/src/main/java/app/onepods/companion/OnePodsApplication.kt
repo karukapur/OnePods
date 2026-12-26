@@ -1,5 +1,6 @@
 package app.onepods.companion
 
+
 import android.app.Application
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner

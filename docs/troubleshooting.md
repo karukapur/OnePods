@@ -1,5 +1,6 @@
 # Troubleshooting
 
+
 - **Audio plays but controls are missing.** Confirm Nearby devices access, close other companion apps and reconnect the earbuds. Check the exact phone OS and earbud firmware before reporting a compatibility issue.
 - **An alert never appears.** Check notification access and Live Update settings. Try the Home screen preview outside the app. Android can suppress short alerts.
 - **Switching does nothing.** Select at least one AirPods state and one phone event. Both must match. Unknown states and two unworn earbuds prevent automatic switching.

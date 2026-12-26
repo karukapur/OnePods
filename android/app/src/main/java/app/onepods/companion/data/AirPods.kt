@@ -19,6 +19,7 @@
 package app.onepods.companion.data
 
 import app.onepods.companion.R
+
 import java.util.Collections.emptySet
 
 open class AirPodsBase(

@@ -8,6 +8,7 @@
  */
 
 #include "xz_private.h"
+
 #include "xz_lzma2.h"
 
 /*

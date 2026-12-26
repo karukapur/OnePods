@@ -73,6 +73,7 @@ import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.OnePodsTheme
 import app.onepods.companion.presentation.theme.LocalDesignSystem
 import app.onepods.companion.presentation.theme.sectionHeader
+
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.roundToInt
 

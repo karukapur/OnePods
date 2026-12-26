@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="preview_notch_alert">Prévia dos controles expandidos</string>
     <string name="preview_notch_detail">Somente no app. Toque na cápsula para controlar os AirPods.</string>

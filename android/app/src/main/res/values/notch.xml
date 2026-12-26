@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="preview_notch_alert">Preview expanded controls</string>
     <string name="preview_notch_detail">In-app only. Tap the capsule to control your AirPods.</string>

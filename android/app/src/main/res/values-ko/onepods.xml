@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="preview_notch_alert">확장된 제어 미리보기</string>
     <string name="preview_notch_detail">앱에서만 사용할 수 있습니다. 캡슐을 탭하여 AirPods을 제어하세요.</string>
