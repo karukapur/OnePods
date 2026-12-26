@@ -122,7 +122,7 @@ fun AppSettingsScreen(
                     }
                     StyledListItem(name = stringResource(R.string.preview_system_alert), onClick = {
                         activity?.moveTaskToBack(true)
-                        app.onepods.companion.services.ServiceManager.getService()?.previewConnectionAlert()
+                        app.onepods.companion.services.ServiceManager.getService()?.showConnectionAlert()
                     })
                 }
                 StyledToggle(

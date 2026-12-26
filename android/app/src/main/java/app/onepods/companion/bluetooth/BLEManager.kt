@@ -59,7 +59,11 @@ class BLEManager(private val context: Context) {
         val lidOpen: Boolean = false,
         val color: String = "Unknown",
         val connectionState: String = "Unknown"
-    )
+    ) {
+        fun shouldNotify(previous: AirPodsStatus?): Boolean =
+            if (previous == null) lidOpen || isLeftInEar || isRightInEar
+            else copy(lastSeen = previous.lastSeen) != previous
+    }
 
     fun getMostRecentStatus(): AirPodsStatus? {
         return deviceStatusMap.values.maxByOrNull { it.lastSeen }
@@ -82,7 +86,6 @@ class BLEManager(private val context: Context) {
     private val sharedPreferences: SharedPreferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private var currentGlobalLidState: Boolean? = null
     private var lastBroadcastTime: Long = 0
-    private val processedAddresses = mutableSetOf<String>()
 
     private val lastValidCaseBatteryMap = mutableMapOf<String, Int>()
     private val modelNames = mapOf(
@@ -153,7 +156,7 @@ class BLEManager(private val context: Context) {
                 .setMatchMode(ScanSettings.MATCH_MODE_AGGRESSIVE)
                 .setCallbackType(ScanSettings.CALLBACK_TYPE_ALL_MATCHES)
                 .setNumOfMatches(ScanSettings.MATCH_NUM_MAX_ADVERTISEMENT)
-                .setReportDelay(500L)
+                .setReportDelay(0L)
                 .build()
 
             val manufacturerData = ByteArray(27)
@@ -175,7 +178,6 @@ class BLEManager(private val context: Context) {
                 }
 
                 override fun onBatchScanResults(results: List<ScanResult>) {
-                    processedAddresses.clear()
                     for (result in results) {
                         processScanResult(result)
                     }
@@ -254,10 +256,6 @@ class BLEManager(private val context: Context) {
             val scanRecord = result.scanRecord ?: return
             val address = result.device.address
 
-            if (processedAddresses.contains(address)) {
-                return
-            }
-
             val manufacturerData = scanRecord.getManufacturerSpecificData(76) ?: return
             if (manufacturerData.size <= 20) return
 
@@ -270,7 +268,6 @@ class BLEManager(private val context: Context) {
                 Log.d(TAG, "RPA verified and added to trusted list: $address")
             }
 
-            processedAddresses.add(address)
             lastBroadcastTime = System.currentTimeMillis()
 
             val encryptionKey = getEncryptionKeyFromPreferences()
@@ -285,6 +282,9 @@ class BLEManager(private val context: Context) {
             deviceStatusMap[address] = parsedStatus
 
             airPodsStatusListener?.let { listener ->
+                if (parsedStatus.shouldNotify(previousStatus)) {
+                    listener.onDeviceStatusChanged(parsedStatus, previousStatus)
+                }
                 if (previousStatus == null) {
                     listener.onBroadcastFromNewAddress(parsedStatus)
                     Log.d(TAG, "New AirPods device detected: $address")
@@ -295,10 +295,6 @@ class BLEManager(private val context: Context) {
                         Log.d(TAG, "Lid state ${if (parsedStatus.lidOpen) "opened" else "closed"} (detected from new device)")
                     }
                 } else {
-                    if (parsedStatus != previousStatus) {
-                        listener.onDeviceStatusChanged(parsedStatus, previousStatus)
-                    }
-
                     if (parsedStatus.lidOpen != previousStatus.lidOpen) {
                         val previousGlobalState = currentGlobalLidState
                         currentGlobalLidState = parsedStatus.lidOpen

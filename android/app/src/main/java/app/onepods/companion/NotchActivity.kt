@@ -41,6 +41,9 @@ class NotchActivity : ComponentActivity() {
                         finish()
                     },
                     startExpanded = true,
+                    restorePill = {
+                        if (model.uiState.value.isLocallyConnected) service.showConnectionAlert()
+                    },
                 )
             }
         }

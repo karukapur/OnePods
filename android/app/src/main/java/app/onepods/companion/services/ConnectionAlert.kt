@@ -22,18 +22,15 @@ internal class ConnectionAlert(private val context: Context) {
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private var name = ""
     private var active = false
-    private var last = -10000L
     private var deadline = 0L
     private val timeout = Runnable { dismiss() }
-    private val fallback = Runnable { render("", null) }
 
-    fun connected(deviceName: String, preview: Boolean = false) = main.post {
-        if (active || (!preview && SystemClock.elapsedRealtime() - last < 8000) ||
+    fun connected(deviceName: String) = main.post {
+        if (active ||
             !context.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("show_island_popup", true)) return@post
         active = true
         name = deviceName
-        if (!preview) last = SystemClock.elapsedRealtime()
-        main.postDelayed(fallback, 1100)
+        render("", null)
     }
 
     fun battery(values: List<Battery>) = main.post {
@@ -51,7 +48,6 @@ internal class ConnectionAlert(private val context: Context) {
     fun clear() = main.post { dismiss() }
 
     private fun dismiss() {
-        main.removeCallbacks(fallback)
         main.removeCallbacks(timeout)
         if (deadline != 0L) notifications.cancel(4062)
         deadline = 0L
@@ -63,7 +59,6 @@ internal class ConnectionAlert(private val context: Context) {
 
     private fun render(detail: String, level: Int?) {
         if (!active) return
-        main.removeCallbacks(fallback)
         if (deadline == 0L) {
             deadline = SystemClock.elapsedRealtime() + 4000
             main.postDelayed(timeout, 4000)
@@ -86,7 +81,7 @@ internal class ConnectionAlert(private val context: Context) {
             .setTimeoutAfter(remaining)
         if (Build.VERSION.SDK_INT >= 36 && notifications.canPostPromotedNotifications()) {
             notification.setRequestPromotedOngoing(true)
-                .setShortCriticalText(level?.let { "$it%" })
+                .setShortCriticalText(level?.let { "$it%" } ?: "AirPods")
         }
         notifications.notify(4062, notification.build())
     }

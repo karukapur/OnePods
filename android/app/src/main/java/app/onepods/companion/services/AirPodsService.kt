@@ -240,16 +240,16 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         override fun onDeviceStatusChanged(
             device: BLEManager.AirPodsStatus, previousStatus: BLEManager.AirPodsStatus?
         ) {
-            if (device.connectionState == "Disconnected" && BluetoothConnectionManager.aacpSocket?.isConnected != true) { // should never happen unless android messes up and sends us a stale broadcast
-                Log.d(TAG, "Seems no device has taken over, we will.")
-                val bluetoothManager = getSystemService(BluetoothManager::class.java)
-                val bluetoothAdapter = bluetoothManager.adapter
-                val bluetoothDevice = bluetoothAdapter.getRemoteDevice(
-                    sharedPreferences.getString(
-                        "mac_address", ""
-                    ) ?: ""
-                )
-                connectToSocket(bluetoothAdapter, bluetoothDevice)
+            if (!config.bleOnlyMode && device.connectionState == "Disconnected" &&
+                BluetoothConnectionManager.aacpSocket?.isConnected != true
+            ) {
+                val address = sharedPreferences.getString("mac_address", null)
+                if (address != null && BluetoothAdapter.checkBluetoothAddress(address)) {
+                    val adapter = getSystemService(BluetoothManager::class.java).adapter
+                    CoroutineScope(Dispatchers.IO).launch {
+                        connectToSocket(adapter, adapter.getRemoteDevice(address))
+                    }
+                }
             }
             Log.d(TAG, "Device status changed")
             if (BluetoothConnectionManager.aacpSocket?.isConnected == true) return
@@ -1621,8 +1621,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     fun dismissConnectionAlert() { connectionAlert.clear() }
 
     @SuppressLint("MissingPermission")
-    fun previewConnectionAlert() {
-        connectionAlert.connected(sharedPreferences.getString("name", null) ?: "AirPods", preview = true)
+    fun showConnectionAlert() {
+        connectionAlert.connected(sharedPreferences.getString("name", null) ?: "AirPods")
         connectionAlert.battery(getBattery())
     }
 
@@ -2511,10 +2511,13 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 //        CrossDevice.isAvailable = false
     }
 
+    private val connectionLock = Any()
+
+    // Serialize BLE and ACL attempts so an ACL event can retry a failed early connection.
     @SuppressLint("MissingPermission", "UnspecifiedRegisterReceiverFlag")
     fun connectToSocket(
         adapter: BluetoothAdapter, device: BluetoothDevice, manual: Boolean = false
-    ) {
+    ): Unit = synchronized(connectionLock) {
         if (BluetoothConnectionManager.aacpSocket != null && BluetoothConnectionManager.aacpSocket?.isConnected == true) return
         Log.d(TAG, "<LogCollector:Start> Connecting to socket")
         val uuid: ParcelUuid = ParcelUuid.fromString("74ec2172-0bad-4d01-8f77-997b2be0722a")
@@ -2607,24 +2610,32 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
             this@AirPodsService.device = device
             BluetoothConnectionManager.aacpSocket?.let {
+                connectionAlert.connected(config.deviceName)
                 aacpManager.sendPacket(aacpManager.createHandshakePacket())
                 aacpManager.sendSetFeatureFlagsPacket()
                 aacpManager.sendNotificationRequest()
                 Log.d(TAG, "Requesting proximity keys")
                 aacpManager.sendRequestProximityKeys((AACPManager.Companion.ProximityKeyType.IRK.value + AACPManager.Companion.ProximityKeyType.ENC_KEY.value).toByte())
                 CoroutineScope(Dispatchers.IO).launch {
+                    fun currentSession() = socket.isConnected && BluetoothConnectionManager.aacpSocket === socket
                     delay(200)
+                    if (!currentSession()) return@launch
                     aacpManager.sendPacket(aacpManager.createHandshakePacket())
                     delay(200)
+                    if (!currentSession()) return@launch
                     aacpManager.sendSetFeatureFlagsPacket()
                     delay(200)
+                    if (!currentSession()) return@launch
                     aacpManager.sendNotificationRequest()
                     delay(200)
+                    if (!currentSession()) return@launch
                     aacpManager.sendSomePacketIDontKnowWhatItIs()
                     delay(200)
+                    if (!currentSession()) return@launch
                     aacpManager.sendRequestProximityKeys((AACPManager.Companion.ProximityKeyType.IRK.value + AACPManager.Companion.ProximityKeyType.ENC_KEY.value).toByte())
                     if (!handleIncomingCallOnceConnected) startHeadTracking() else handleIncomingCall()
                     Handler(Looper.getMainLooper()).postDelayed({
+                        if (!currentSession()) return@postDelayed
                         aacpManager.sendPacket(aacpManager.createHandshakePacket())
                         aacpManager.sendSetFeatureFlagsPacket()
                         aacpManager.sendNotificationRequest()
@@ -2638,9 +2649,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                                 setPackage(packageName)
                             })
 
-                    connectionAlert.connected(sharedPreferences.getString("name", device.name) ?: "AirPods")
                     setupStemActions()
+                }
 
+                // Drain responses immediately, independently of the compatibility retries.
+                CoroutineScope(Dispatchers.IO).launch {
                     while (socket.isConnected) {
                         try {
                             val buffer = ByteArray(1024)

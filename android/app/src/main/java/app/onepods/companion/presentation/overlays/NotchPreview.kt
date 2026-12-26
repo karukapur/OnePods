@@ -19,6 +19,9 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
@@ -38,6 +41,15 @@ import app.onepods.companion.data.*
 import app.onepods.companion.presentation.components.available
 import app.onepods.companion.presentation.components.rememberBlurAllowed
 import app.onepods.companion.presentation.viewmodel.AirPodsUiState
+
+private const val ExpandMillis = 240
+private const val CollapseMillis = 205
+private const val PillDelayMillis = 55
+private val DragRange = 120.dp
+private val ReturnSpring = spring<Float>(dampingRatio = .82f, stiffness = 520f)
+
+internal fun shouldCollapse(dragDp: Float, velocityDp: Float): Boolean =
+    dragDp <= -48f || (dragDp <= -6f && velocityDp <= -650f)
 
 private enum class Phase { Compact, Expanded, Leaving }
 private val ice = Color(0xFF99D6FF)
@@ -63,6 +75,7 @@ internal fun NotchPreview(
     dismiss: () -> Unit,
     openDashboard: () -> Unit,
     startExpanded: Boolean = false,
+    restorePill: () -> Unit = {},
 ) {
     val activity = LocalActivity.current as? androidx.activity.ComponentActivity ?: return
     val density = LocalDensity.current
@@ -82,7 +95,18 @@ internal fun NotchPreview(
     var phase by remember { mutableStateOf(if (startExpanded) Phase.Expanded else Phase.Compact) }
     val capsule = remember { Animatable(0f) }
     val expansion = remember { Animatable(0f) }
-    val close = { phase = Phase.Leaving }
+    val latestRestore by rememberUpdatedState(restorePill)
+    val range = with(density) { DragRange.toPx() }
+    var offset by remember { mutableFloatStateOf(0f) }
+    var rebound by remember { mutableStateOf<Job?>(null) }
+    val scope = rememberCoroutineScope()
+    val drag = rememberDraggableState { delta ->
+        offset = (offset + delta).coerceIn(-range, 0f)
+    }
+    val close = {
+        rebound?.cancel()
+        phase = Phase.Leaving
+    }
     BackHandler { close() }
     LaunchedEffect(state.isLocallyConnected) {
         if (startedConnected && !state.isLocallyConnected) latestDismiss()
@@ -97,15 +121,19 @@ internal fun NotchPreview(
             Phase.Expanded -> {
                 coroutineScope {
                     launch { capsule.animateTo(0f, tween(275, easing = FastOutSlowInEasing)) }
-                    launch { expansion.animateTo(1f, tween(240, delayMillis = 75, easing = FastOutSlowInEasing)) }
+                    launch { expansion.animateTo(1f, tween(ExpandMillis, delayMillis = if (startExpanded) 0 else 75, easing = FastOutSlowInEasing)) }
                 }
             }
             Phase.Leaving -> {
                 if (expansion.value > 0f) coroutineScope {
-                    launch { expansion.animateTo(0f, tween(205, easing = FastOutLinearInEasing)) }
-                    if (!startExpanded) launch { capsule.animateTo(1f, tween(260, delayMillis = 55)) }
+                    launch { expansion.animateTo(0f, tween(CollapseMillis, easing = FastOutSlowInEasing)) }
+                    if (!startExpanded) launch { capsule.animateTo(1f, tween(260, delayMillis = PillDelayMillis)) }
                 }
-                capsule.animateTo(0f, tween(240))
+                if (startExpanded) {
+                    latestRestore()
+                } else {
+                    capsule.animateTo(0f, tween(240))
+                }
                 latestDismiss()
             }
         }
@@ -145,16 +173,41 @@ internal fun NotchPreview(
             }
         }
         if (phase == Phase.Expanded || expansion.value > 0f) {
-            val entry = expansion.value
-            val blur = with(density) { (7.dp * (1f - entry)).toPx() }
+            val blurRadius = with(density) { 7.dp.toPx() }
             val allowBlur = !startExpanded && rememberBlurAllowed()
             Box(Modifier.align(Alignment.TopCenter).padding(top = top + 8.dp)
                 .widthIn(max = 452.dp).fillMaxWidth().padding(horizontal = 16.dp)
+                // Keep the gesture surface stationary while the card moves under the finger.
+                .draggable(
+                    state = drag,
+                    orientation = Orientation.Vertical,
+                    enabled = phase == Phase.Expanded,
+                    startDragImmediately = rebound?.isActive == true,
+                    onDragStarted = { rebound?.cancel() },
+                    onDragStopped = { velocity ->
+                        if (phase == Phase.Expanded) {
+                            if (shouldCollapse(offset / density.density, velocity / density.density)) {
+                                close()
+                            } else if (offset != 0f) {
+                                rebound = scope.launch {
+                                    animate(offset, 0f, velocity, ReturnSpring) { value, _ ->
+                                        offset = value.coerceIn(-range, range * .05f)
+                                    }
+                                    rebound = null
+                                }
+                            }
+                        }
+                    }
+                )
                 .graphicsLayer {
+                    val entry = expansion.value
+                    val pull = (-offset / range).coerceIn(0f, 1f)
+                    val blur = blurRadius * (1f - entry)
                     transformOrigin = TransformOrigin(.5f, .12f)
-                    alpha = entry
-                    scaleX = .74f + entry * .26f
-                    scaleY = .74f + entry * .26f
+                    translationY = offset * (1f - .45f * pull) - range * .15f * (1f - entry)
+                    alpha = entry * (1f - .55f * pull)
+                    scaleX = (.74f + entry * .26f) * (1f - .19f * pull)
+                    scaleY = scaleX
                     if (blur > .2f && allowBlur) renderEffect = BlurEffect(blur, blur, TileMode.Decal)
                 }) {
                 AlertCard(state, selected, pending, failed, haze, allowBlur,
