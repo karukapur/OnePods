@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M45,31a12,12 0,1 0,0 24h2v17a5,5 0,0 0,10 0V43a12,12 0,0 0,-12 -12M70,31a10,10 0,1 0,0 20a10,10 0,1 0,0 -20M65,60a5,5 0,0 1,10 0v12a5,5 0,0 1,-10 0z"/>
-    <path android:fillColor="#126DF5" android:pathData="M39,43a4,6 0,1 0,8 0a4,6 0,1 0,-8 0"/>
-</vector>
+<!-- Fit the 20-unit mark inside the launcher's 72dp masked viewport. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/airpods"
+    android:inset="32%" />

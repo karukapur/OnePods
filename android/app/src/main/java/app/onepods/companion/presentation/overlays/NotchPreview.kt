@@ -290,9 +290,8 @@ private fun AlertCard(
             }
             Box(Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = openDashboard),
                 contentAlignment = Alignment.TopEnd) {
-                Icon(painterResource(R.drawable.onepods_icon),stringResource(R.string.notch_dashboard),
-                    Modifier.padding(top = 3.dp).size(24.dp).clip(RoundedCornerShape(7.dp))
-                        .background(Color(0xff126df5)), tint = Color.Unspecified)
+                Icon(painterResource(R.drawable.onepods_badge),stringResource(R.string.notch_dashboard),
+                    Modifier.padding(top = 3.dp).size(24.dp), tint = Color.Unspecified)
             }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp),horizontalArrangement = Arrangement.spacedBy(10.dp)) {

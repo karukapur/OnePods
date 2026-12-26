@@ -1,4 +1,26 @@
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFF" android:pathData="M3,9a5,5 0,1 1,10 0v10a2,2 0,0 1,-4 0v-5a5,5 0,0 1,-6 -5M19,4a4,4 0,1 1,0 8a4,4 0,1 1,0 -8M17,15h4v5h-4z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Opaque glass with a transparent speaker opening for system tinting. -->
+    <path
+        android:fillType="evenOdd"
+        android:strokeWidth="0.12"
+        android:strokeColor="#F8FAFF"
+        android:pathData="M7.2,2a5.2,5.2 0,1 0,0 10.4h0.8v7.4a2.2,2.2 0,0 0,4.4 0V7.2A5.2,5.2 0,0 0,7.2 2Z
+            M6.5,4.6a1.75,2.7 0,1 0,0 5.4a1.75,2.7 0,1 0,0 -5.4Z
+            M17.7,2a4.3,4.4 0,1 0,0 8.8a4.3,4.4 0,1 0,0 -8.8Z
+            M15.4,14.6a2.3,2.3 0,0 1,4.6 0v5.1a2.3,2.3 0,0 1,-4.6 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="8" android:startY="2" android:endX="14" android:endY="22">
+                <item android:offset="0" android:color="#F7F8FB" />
+                <item android:offset="0.36" android:color="#D5D9E0" />
+                <item android:offset="0.55" android:color="#ECEEF2" />
+                <item android:offset="0.88" android:color="#CFD4DE" />
+                <item android:offset="1" android:color="#ECEFF4" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>
