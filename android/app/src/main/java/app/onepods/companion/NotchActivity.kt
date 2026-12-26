@@ -1,6 +1,5 @@
 package app.onepods.companion
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -35,11 +34,6 @@ class NotchActivity : ComponentActivity() {
                     haze = rememberHazeState(),
                     request = model::requestAlertMode,
                     dismiss = ::finish,
-                    openDashboard = {
-                        startActivity(Intent(this, MainActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-                        finish()
-                    },
                     startExpanded = true,
                     restorePill = {
                         if (model.uiState.value.isLocallyConnected) service.showConnectionAlert()

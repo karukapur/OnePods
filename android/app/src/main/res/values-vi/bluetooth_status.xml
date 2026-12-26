@@ -1,0 +1,16 @@
+<resources>
+    <string name="bt_off_title">Bluetooth đang tắt</string>
+    <string name="bt_off_body">Bật Bluetooth để kết nối với AirPods của bạn.</string>
+    <string name="bt_enable">Bật Bluetooth</string>
+    <string name="bt_starting">Đang bật Bluetooth…</string>
+    <string name="bt_stopping">Đang tắt Bluetooth…</string>
+    <string name="bt_unavailable">Không có Bluetooth</string>
+    <string name="bt_pair_title">Kết nối AirPods</string>
+    <string name="bt_pair_body">Chọn AirPods của bạn trong phần cài đặt Bluetooth.</string>
+    <string name="bt_settings">Mở cài đặt Bluetooth</string>
+    <string name="bt_permission_title">Cần quyền truy cập Bluetooth</string>
+    <string name="bt_permission_body">Cho phép OnePods truy cập thiết bị ở gần để tìm và kết nối với AirPods của bạn.</string>
+    <string name="bt_allow">Cho phép truy cập</string>
+    <string name="bt_app_settings">Mở cài đặt ứng dụng</string>
+    <string name="bt_connecting">Đang kết nối với AirPods…</string>
+</resources>

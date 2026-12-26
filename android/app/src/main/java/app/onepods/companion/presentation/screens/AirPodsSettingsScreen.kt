@@ -20,6 +20,13 @@
 
 package app.onepods.companion.presentation.screens
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import app.onepods.companion.data.BluetoothStatus
+import androidx.activity.compose.LocalActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import android.annotation.SuppressLint
 import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
@@ -56,7 +63,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -80,7 +86,6 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.highlight.Highlight
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
-import kotlinx.coroutines.delay
 import app.onepods.companion.R
 import app.onepods.companion.bluetooth.AACPManager
 import app.onepods.companion.bluetooth.ATTHandles
@@ -107,7 +112,6 @@ import app.onepods.companion.presentation.viewmodel.AirPodsViewModel
 import app.onepods.companion.presentation.viewmodel.demoState
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.min
-import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun AirPodsSettingsRoute(
@@ -126,6 +130,14 @@ fun AirPodsSettingsRoute(
     navigateToCallControlScreen: (action: String) -> Unit,
     navigateToMicrophoneSettings: () -> Unit
 ) {
+    val owner = LocalActivity.current as? LifecycleOwner
+    DisposableEffect(owner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshBluetooth()
+        }
+        owner?.lifecycle?.addObserver(observer)
+        onDispose { owner?.lifecycle?.removeObserver(observer) }
+    }
     val state by viewModel.uiState.collectAsState()
 
     val m3eEnabled = LocalDesignSystem.current == DesignSystem.Material
@@ -171,6 +183,7 @@ fun AirPodsSettingsRoute(
             navigateToMicrophoneSettings = navigateToMicrophoneSettings,
 
             activateDemoMode = viewModel::activateDemoMode,
+            enableResult = viewModel::bluetoothEnableResult,
             reconnectFromSavedMac = viewModel::reconnectFromSavedMac
         )
     }
@@ -213,6 +226,7 @@ fun AirPodsSettingsScreen(
 
         activateDemoMode: () -> Unit,
         reconnectFromSavedMac: () -> Unit,
+        enableResult: (Boolean) -> Unit = {},
 ) {
     val sharedPreferences = LocalContext.current.getSharedPreferences("settings", MODE_PRIVATE)
     var deviceName by remember {
@@ -238,6 +252,15 @@ fun AirPodsSettingsScreen(
             sharedPreferences.unregisterOnSharedPreferenceChangeListener(nameChangeListener)
         }
     }
+
+    BluetoothDashboard(
+        status = if (state.isLocallyConnected) BluetoothStatus.Ready else state.bluetoothStatus,
+        modifier = Modifier.padding(top = topPadding, bottom = bottomPadding)
+            .pointerInput(Unit) { detectTapGestures(onLongPress = { activateDemoMode() }) },
+        enableResult = enableResult,
+        troubleshoot = navigateToTroubleshooting
+    )
+    if (!state.isLocallyConnected && state.bluetoothStatus != BluetoothStatus.Ready) return
 
     if (state.isLocallyConnected) {
         val capabilities = state.capabilities
@@ -534,31 +557,26 @@ fun AirPodsSettingsScreen(
             val tapCount = remember { mutableIntStateOf(0) }
             val lastTapTime = remember { mutableLongStateOf(0L) }
 
-            var reconnecting by remember { mutableStateOf(false) }
-
-            LaunchedEffect(reconnecting) {
-                if (reconnecting) {
-                    delay(5.seconds)
-                    reconnecting = false
-                }
-            }
-
+            val reconnecting = state.reconnecting
             when (LocalDesignSystem.current) {
                 DesignSystem.Material -> {
-                    Box(
+                    Column(
                         modifier = Modifier
                             .fillMaxSize()
+                            .padding(top = topPadding)
+                            .verticalScroll(rememberScrollState())
                             .pointerInput(Unit) {
                                 detectTapGestures(
                                     onLongPress = {
                                         activateDemoMode()
                                     }
                                 )
-                            }
+                            },
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        Spacer(Modifier.weight(1f))
                         Column(
                             modifier = Modifier
-                                .align(Alignment.Center)
                                 .padding(horizontal = 32.dp)
                                 .pointerInput(Unit) {
                                     detectTapGestures(
@@ -581,53 +599,35 @@ fun AirPodsSettingsScreen(
                                 },
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            if (state.connectionSuccessful) {
-                                BatteryShell(Modifier.fillMaxWidth().clickable(enabled = !reconnecting) {
-                                    reconnecting = true
-                                    reconnectFromSavedMac()
-                                }) {
-                                    Icon(
-                                        imageVector = if (reconnecting) MaterialIcons.bluetooth_searching else MaterialIcons.headset_off,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(64.dp),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                    Spacer(Modifier.height(16.dp))
-                                    Text(deviceName.text, color = MaterialTheme.colorScheme.onSurface, fontSize = 21.sp)
-                                    if (reconnecting) {
-                                        Spacer(Modifier.height(12.dp))
-                                        androidx.compose.material3.LinearProgressIndicator()
-                                    }
-                                }
-                                Spacer(Modifier.height(40.dp))
-
-                                Text(
-                                    text = if (reconnecting) stringResource(R.string.reconnecting) else stringResource(R.string.tap_to_reconnect),
-                                    style = MaterialTheme.typography.labelSmallEmphasized,
-                                    color = MaterialTheme.colorScheme.primary
+                            BatteryShell(Modifier.fillMaxWidth().clickable(enabled = !reconnecting) {
+                                reconnectFromSavedMac()
+                            }) {
+                                Icon(
+                                    imageVector = if (reconnecting) MaterialIcons.bluetooth_searching else MaterialIcons.headset_off,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(64.dp),
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
-                            } else {
-                                Text(
-                                    text = stringResource(R.string.airpods_not_connected),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                if (sharedPreferences.getBoolean("bypass_device_check.v2", false)) {
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Text(
-                                        text = stringResource(R.string.compatibility_check_bypassed),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        textAlign = TextAlign.Center
-                                    )
+                                Spacer(Modifier.height(16.dp))
+                                Text(deviceName.text, color = MaterialTheme.colorScheme.onSurface, fontSize = 21.sp)
+                                if (reconnecting) {
+                                    Spacer(Modifier.height(12.dp))
+                                    androidx.compose.material3.LinearProgressIndicator()
                                 }
                             }
+                            Spacer(Modifier.height(40.dp))
+
+                            Text(
+                                text = if (reconnecting) stringResource(R.string.bt_connecting) else stringResource(R.string.tap_to_reconnect),
+                                style = MaterialTheme.typography.labelSmallEmphasized,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
 
+                        Spacer(Modifier.weight(1f))
                         OutlinedButton(
                             onClick = navigateToTroubleshooting,
                             modifier = Modifier
-                                .align(Alignment.BottomCenter)
                                 .padding(24.dp)
                         ) {
                             Text(
@@ -642,9 +642,10 @@ fun AirPodsSettingsScreen(
 
                 DesignSystem.Apple -> {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.Center
+                        modifier = Modifier.fillMaxSize().padding(top = topPadding).verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        Spacer(Modifier.weight(1f))
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -681,38 +682,35 @@ fun AirPodsSettingsScreen(
                             )
                         }
 
-                        if (state.connectionSuccessful) {
-                            StyledButton(
-                                onClick = { reconnectFromSavedMac(); reconnecting = true },
-                                backdrop = backdrop,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp)
-                                    .widthIn(max = 200.dp),
-                                enabled = !reconnecting
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.reconnect_to_last_device),
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                            }
+                        StyledButton(
+                            onClick = reconnectFromSavedMac,
+                            backdrop = backdrop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                                .widthIn(max = 200.dp),
+                            enabled = !reconnecting
+                        ) {
+                            Text(
+                                text = stringResource(if (reconnecting) R.string.bt_connecting else R.string.reconnect_to_last_device),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
                         }
-                    }
-
-                    StyledButton(
-                        onClick = navigateToTroubleshooting,
-                        backdrop = backdrop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.BottomCenter)
-                            .padding(16.dp)
-                            .widthIn(max = 200.dp),
-                        materialButtonStyle = MaterialButtonStyle.Outlined,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.troubleshooting),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        Spacer(Modifier.weight(1f))
+                        StyledButton(
+                            onClick = navigateToTroubleshooting,
+                            backdrop = backdrop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                                .widthIn(max = 200.dp),
+                            materialButtonStyle = MaterialButtonStyle.Outlined,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.troubleshooting),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                     }
                 }
             }

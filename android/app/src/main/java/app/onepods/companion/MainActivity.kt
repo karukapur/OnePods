@@ -22,6 +22,12 @@ package app.onepods.companion
 
 // import app.onepods.companion.screens.Onboarding
 //import dagger.hilt.android.AndroidEntryPoint
+import app.onepods.companion.data.BluetoothStatus
+import app.onepods.companion.presentation.screens.BluetoothPrompt
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.safeDrawingPadding
+import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -184,7 +190,20 @@ fun Main() {
     }
 
     if (onboardingComplete) {
-        bindService()
+        // A connected-device foreground service needs Nearby devices access before startup.
+        val denied = rememberSaveable { mutableStateOf(false) }
+        val nearby = rememberMultiplePermissionsState(listOf(
+            android.Manifest.permission.BLUETOOTH_CONNECT,
+            android.Manifest.permission.BLUETOOTH_SCAN,
+            android.Manifest.permission.BLUETOOTH_ADVERTISE
+        )) { grants -> denied.value = grants.values.any { !it } }
+        if (!nearby.allPermissionsGranted) {
+            BluetoothPrompt(BluetoothStatus.PermissionRequired, Modifier.safeDrawingPadding(),
+                requestAccess = if (denied.value && !nearby.shouldShowRationale) null
+                    else nearby::launchMultiplePermissionRequest)
+            return
+        }
+        androidx.compose.runtime.LaunchedEffect(Unit) { bindService() }
     }
 
     NavigationRoot(

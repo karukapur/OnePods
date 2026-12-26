@@ -1,0 +1,16 @@
+<resources>
+    <string name="bt_off_title">Bluetooth вимкнено</string>
+    <string name="bt_off_body">Увімкніть Bluetooth, щоб підключити AirPods.</string>
+    <string name="bt_enable">Увімкнути Bluetooth</string>
+    <string name="bt_starting">Увімкнення Bluetooth…</string>
+    <string name="bt_stopping">Вимкнення Bluetooth…</string>
+    <string name="bt_unavailable">Bluetooth недоступний</string>
+    <string name="bt_pair_title">Підключіть AirPods</string>
+    <string name="bt_pair_body">Виберіть AirPods у налаштуваннях Bluetooth.</string>
+    <string name="bt_settings">Відкрити налаштування Bluetooth</string>
+    <string name="bt_permission_title">Потрібен доступ до Bluetooth</string>
+    <string name="bt_permission_body">Дозвольте OnePods доступ до пристроїв поблизу, щоб знайти й підключити AirPods.</string>
+    <string name="bt_allow">Дозволити доступ</string>
+    <string name="bt_app_settings">Відкрити налаштування додатка</string>
+    <string name="bt_connecting">Підключення до AirPods…</string>
+</resources>

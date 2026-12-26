@@ -10,7 +10,7 @@ Check the charge in each earbud, switch listening modes, and decide when your Ai
 ![Android 13 and higher](https://img.shields.io/badge/minimum-Android%2013-1469ed)
 [![License GPLv3+](https://img.shields.io/badge/license-GPLv3%2B-1469ed)](LICENSE)
 
-[Download the beta](https://github.com/karukapur/OnePods/releases/tag/v1.1.0-beta.1) · [Installation](docs/installation.md) · [Compatibility](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md)
+[Download the beta](https://github.com/karukapur/OnePods/releases/tag/v1.1.0-beta.2) · [Installation](docs/installation.md) · [Compatibility](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md)
 
 <p align="center">
   <a href="docs/images/dashboard.png"><img src="docs/images/dashboard.png" width="42%" alt="OnePods dashboard showing AirPods Pro battery levels and listening controls"></a>
@@ -22,6 +22,8 @@ Check the charge in each earbud, switch listening modes, and decide when your Ai
 
 ## What you can do
 
+- Turn Bluetooth on from the dashboard and let OnePods try your saved AirPods once if needed.
+- Expand the connection alert to see battery levels and swipe up to collapse it.
 - See left, right and case percentages when the AirPods report them.
 - Switch between Transparency, Adaptive Audio, Noise Cancellation and Off on compatible models.
 - Adjust Conversation Awareness, Personalized Volume and press-and-hold actions.

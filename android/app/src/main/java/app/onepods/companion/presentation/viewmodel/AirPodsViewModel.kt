@@ -19,6 +19,12 @@
 package app.onepods.companion.presentation.viewmodel
 
 
+import app.onepods.companion.data.EnableReconnect
+import app.onepods.companion.data.BluetoothStatus
+import app.onepods.companion.data.canReconnect
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -61,6 +67,8 @@ data class AirPodsUiState(
     val deviceName: String = "AirPods",
 
     val isLocallyConnected: Boolean = false,
+    val bluetoothStatus: BluetoothStatus = BluetoothStatus.Ready,
+    val reconnecting: Boolean = false,
 
     val instance: AirPodsInstance? = null,
     val capabilities: Set<Capability> = emptySet(),
@@ -200,6 +208,7 @@ class AirPodsViewModel(
         this.sharedPreferences = sharedPreferences
         this.appContext = appContext
 
+        if (::broadcastReceiver.isInitialized) this.appContext.unregisterReceiver(broadcastReceiver)
         observeBroadcasts()
         loadName()
         loadInstance()
@@ -211,6 +220,12 @@ class AirPodsViewModel(
             isReady = true
             return
         }
+        bluetoothObserver?.cancel()
+        bluetoothObserver = viewModelScope.launch {
+            service.bluetoothStatus.collect { status ->
+                if (!isDemoMode) updateBluetooth(status)
+            }
+        }
         observeAACP()
         loadCurrentStatus()
         ownsEqCallback = true
@@ -218,7 +233,7 @@ class AirPodsViewModel(
         loadATT()
         observeATT()
         observeSharedPreferences()
-        if (isDemoMode) activateDemoMode()
+        if (isDemoMode) activateDemoMode() else updateBluetooth(service.bluetoothStatus.value)
         isReady = true
     }
 
@@ -263,7 +278,7 @@ class AirPodsViewModel(
             controlRepo.remove(id, listener)
         }
         if (ownsEqCallback) service.aacpManager.customEqCallback = null
-        appContext.unregisterReceiver(broadcastReceiver)
+        if (::broadcastReceiver.isInitialized) appContext.unregisterReceiver(broadcastReceiver)
     }
 
     private fun loadName() {
@@ -289,8 +304,10 @@ class AirPodsViewModel(
                 val action = intent?.action ?: return
                 if (!isDemoMode) when (action) {
                     AirPodsNotifications.AIRPODS_CONNECTED -> {
+                        reconnectJob?.cancel()
+                        enableReconnect.onResult(false)
                         _uiState.update {
-                            it.copy(isLocallyConnected = true)
+                            it.copy(isLocallyConnected = it.bluetoothStatus.enabled, reconnecting = false)
                         }
                     }
 
@@ -561,8 +578,49 @@ class AirPodsViewModel(
         }
     }
 
-    fun reconnectFromSavedMac() {
-        service.reconnectFromSavedMac()
+    private var bluetoothObserver: Job? = null
+    private var reconnectJob: Job? = null
+    private val enableReconnect = EnableReconnect()
+
+    private fun updateBluetooth(status: BluetoothStatus) {
+        if (!status.enabled) reconnectJob?.cancel()
+        _uiState.update {
+            it.copy(bluetoothStatus = status,
+                isLocallyConnected = status.enabled && it.isLocallyConnected,
+                reconnecting = status.enabled && it.reconnecting)
+        }
+        if (enableReconnect.consume(status)) reconnect(2000L)
+    }
+
+    fun refreshBluetooth() {
+        if (!isReady || isDemoMode) return
+        service.refreshBluetooth()
+        updateBluetooth(service.bluetoothStatus.value)
+    }
+
+    fun bluetoothEnableResult(approved: Boolean) {
+        enableReconnect.onResult(approved)
+        refreshBluetooth()
+    }
+
+    fun reconnectFromSavedMac() = reconnect(0L)
+
+    private fun reconnect(graceMillis: Long) {
+        val state = uiState.value
+        if (isDemoMode || !state.bluetoothStatus.canReconnect(state.isLocallyConnected, state.reconnecting)) return
+        _uiState.update { it.copy(reconnecting = true) }
+        reconnectJob = viewModelScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+            try {
+                delay(graceMillis)
+                service.refreshBluetooth()
+                if (service.bluetoothStatus.value == BluetoothStatus.Ready && !uiState.value.isLocallyConnected) {
+                    withContext(Dispatchers.IO) { service.reconnectFromSavedMac() }
+                }
+            } finally {
+                if (reconnectJob == coroutineContext[Job]) _uiState.update { it.copy(reconnecting = false) }
+            }
+        }
+        reconnectJob?.start()
     }
 
     fun setName(name: String) {
@@ -667,6 +725,8 @@ class AirPodsViewModel(
     }
 
     fun activateDemoMode() {
+        reconnectJob?.cancel()
+        enableReconnect.onResult(false)
         isDemoMode = true
         _uiState.update {demoState}
     }
@@ -703,6 +763,7 @@ class AirPodsViewModel(
     fun disconnect() {
         if (isDemoMode) {
             isDemoMode = false
+            refreshBluetooth()
             _uiState.update {
                 it.copy(isLocallyConnected = false)
             }

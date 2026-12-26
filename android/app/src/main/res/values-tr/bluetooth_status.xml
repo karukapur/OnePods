@@ -1,0 +1,16 @@
+<resources>
+    <string name="bt_off_title">Bluetooth kapalı</string>
+    <string name="bt_off_body">AirPods’unuza bağlanmak için Bluetooth’u açın.</string>
+    <string name="bt_enable">Bluetooth’u aç</string>
+    <string name="bt_starting">Bluetooth açılıyor…</string>
+    <string name="bt_stopping">Bluetooth kapatılıyor…</string>
+    <string name="bt_unavailable">Bluetooth kullanılamıyor</string>
+    <string name="bt_pair_title">AirPods’unuzu bağlayın</string>
+    <string name="bt_pair_body">Bluetooth ayarlarından AirPods’unuzu seçin.</string>
+    <string name="bt_settings">Bluetooth ayarlarını aç</string>
+    <string name="bt_permission_title">Bluetooth erişimi gerekli</string>
+    <string name="bt_permission_body">OnePods’un AirPods’unuzu bulup bağlanabilmesi için yakındaki cihazlara erişime izin verin.</string>
+    <string name="bt_allow">Erişime izin ver</string>
+    <string name="bt_app_settings">Uygulama ayarlarını aç</string>
+    <string name="bt_connecting">AirPods’unuza bağlanılıyor…</string>
+</resources>

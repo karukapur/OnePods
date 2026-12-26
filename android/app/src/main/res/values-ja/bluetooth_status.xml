@@ -1,0 +1,16 @@
+<resources>
+    <string name="bt_off_title">Bluetooth がオフです</string>
+    <string name="bt_off_body">AirPods に接続するには Bluetooth をオンにしてください。</string>
+    <string name="bt_enable">Bluetooth をオンにする</string>
+    <string name="bt_starting">Bluetooth をオンにしています…</string>
+    <string name="bt_stopping">Bluetooth をオフにしています…</string>
+    <string name="bt_unavailable">Bluetooth を利用できません</string>
+    <string name="bt_pair_title">AirPods を接続</string>
+    <string name="bt_pair_body">Bluetooth 設定で AirPods を選択してください。</string>
+    <string name="bt_settings">Bluetooth 設定を開く</string>
+    <string name="bt_permission_title">Bluetooth へのアクセスが必要です</string>
+    <string name="bt_permission_body">OnePods が AirPods を検出して接続できるように、付近のデバイスへのアクセスを許可してください。</string>
+    <string name="bt_allow">アクセスを許可</string>
+    <string name="bt_app_settings">アプリの設定を開く</string>
+    <string name="bt_connecting">AirPods に接続しています…</string>
+</resources>

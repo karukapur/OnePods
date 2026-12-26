@@ -1,0 +1,16 @@
+<resources>
+    <string name="bt_off_title">Bluetooth desativado</string>
+    <string name="bt_off_body">Ative o Bluetooth para conectar seus AirPods.</string>
+    <string name="bt_enable">Ativar Bluetooth</string>
+    <string name="bt_starting">Ativando Bluetooth…</string>
+    <string name="bt_stopping">Desativando Bluetooth…</string>
+    <string name="bt_unavailable">Bluetooth indisponível</string>
+    <string name="bt_pair_title">Conecte seus AirPods</string>
+    <string name="bt_pair_body">Selecione seus AirPods nas configurações de Bluetooth.</string>
+    <string name="bt_settings">Abrir configurações de Bluetooth</string>
+    <string name="bt_permission_title">Acesso ao Bluetooth necessário</string>
+    <string name="bt_permission_body">Permita o acesso a dispositivos próximos para que o OnePods encontre e conecte seus AirPods.</string>
+    <string name="bt_allow">Permitir acesso</string>
+    <string name="bt_app_settings">Abrir configurações do app</string>
+    <string name="bt_connecting">Conectando aos seus AirPods…</string>
+</resources>

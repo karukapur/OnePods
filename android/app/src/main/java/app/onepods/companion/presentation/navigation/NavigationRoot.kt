@@ -72,10 +72,6 @@ fun NavigationRoot(
                 haze = haze,
                 request = airPodsViewModel::requestAlertMode,
                 dismiss = { preview = false },
-                openDashboard = {
-                    preview = false
-                    while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
-                }
             )
         }
     }

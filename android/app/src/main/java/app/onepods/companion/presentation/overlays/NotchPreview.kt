@@ -24,7 +24,8 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +43,7 @@ import app.onepods.companion.presentation.components.available
 import app.onepods.companion.presentation.components.rememberBlurAllowed
 import app.onepods.companion.presentation.viewmodel.AirPodsUiState
 
+private const val PillExpansionDelay = 75
 private const val ExpandMillis = 240
 private const val CollapseMillis = 205
 private const val PillDelayMillis = 55
@@ -73,7 +75,6 @@ internal fun NotchPreview(
     haze: HazeState,
     request: suspend (NoiseControlMode) -> Boolean,
     dismiss: () -> Unit,
-    openDashboard: () -> Unit,
     startExpanded: Boolean = false,
     restorePill: () -> Unit = {},
 ) {
@@ -121,7 +122,7 @@ internal fun NotchPreview(
             Phase.Expanded -> {
                 coroutineScope {
                     launch { capsule.animateTo(0f, tween(275, easing = FastOutSlowInEasing)) }
-                    launch { expansion.animateTo(1f, tween(ExpandMillis, delayMillis = if (startExpanded) 0 else 75, easing = FastOutSlowInEasing)) }
+                    launch { expansion.animateTo(1f, tween(ExpandMillis, delayMillis = if (startExpanded) 0 else PillExpansionDelay, easing = FastOutSlowInEasing)) }
                 }
             }
             Phase.Leaving -> {
@@ -211,7 +212,7 @@ internal fun NotchPreview(
                     if (blur > .2f && allowBlur) renderEffect = BlurEffect(blur, blur, TileMode.Decal)
                 }) {
                 AlertCard(state, selected, pending, failed, haze, allowBlur,
-                    openDashboard = openDashboard,
+                    entranceDelayMillis = if (startExpanded) 0 else PillExpansionDelay,
                     choose = { mode ->
                         failed = false
                         if (mode != selected) pending = mode
@@ -249,7 +250,7 @@ private fun AlertCard(
     failed: Boolean,
     haze: HazeState,
     allowBlur: Boolean,
-    openDashboard: () -> Unit,
+    entranceDelayMillis: Int,
     choose: (NoiseControlMode) -> Unit,
 ) {
     val shape = RoundedCornerShape(31.dp)
@@ -275,7 +276,7 @@ private fun AlertCard(
     Column(Modifier.clip(shape).then(backdrop).background(fill).border(.8.dp,edge,shape)
         .pointerInput(Unit) { detectTapGestures { } }
         .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 9.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(ImageBitmap.imageResource(state.instance?.model?.budsRes ?: R.drawable.pod_buds),
                 null,Modifier.size(44.dp).clip(RoundedCornerShape(11.dp))
                     .background(Brush.linearGradient(listOf(Color(0xff475668),Color(0xff161d27)))).padding(4.dp))
@@ -287,11 +288,6 @@ private fun AlertCard(
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics {
                         liveRegion = LiveRegionMode.Polite
                     })
-            }
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = openDashboard),
-                contentAlignment = Alignment.TopEnd) {
-                Icon(painterResource(R.drawable.onepods_badge),stringResource(R.string.notch_dashboard),
-                    Modifier.padding(top = 3.dp).size(24.dp), tint = Color.Unspecified)
             }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp),horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -308,7 +304,7 @@ private fun AlertCard(
                             fontSize = 10.sp, lineHeight = 14.sp, maxLines = 1)
                     }
                     Spacer(Modifier.height(3.dp))
-                    BatteryBeam(level)
+                    BatteryBeam(level, entranceDelayMillis)
                 }
             }
         }
@@ -324,20 +320,63 @@ private fun AlertCard(
 }
 
 @Composable
-private fun BatteryBeam(level: Int?) {
-    val amount by animateFloatAsState((level ?: 0) / 100f, tween(210))
+private fun BatteryBeam(level: Int?, entranceDelayMillis: Int) {
+    val amount = remember { Animatable(0f) }
+    val light = remember { Animatable(0f) }
+    var entering by remember { mutableStateOf(true) }
+    LaunchedEffect(level) {
+        if (level == null || level == 0) {
+            amount.snapTo(0f)
+            light.snapTo(0f)
+            entering = level == null
+            return@LaunchedEffect
+        }
+        val duration = if (entering) 420 else 210
+        if (entering) delay(entranceDelayMillis.toLong())
+        entering = false
+        light.snapTo(1f)
+        amount.animateTo(level / 100f, tween(duration, easing = FastOutSlowInEasing))
+        light.animateTo(.58f, tween(300))
+    }
+
     val accent = if (level != null && level <= 15) Color(0xffff8078) else ice
     Canvas(Modifier.fillMaxWidth().height(3.dp)) {
         val radius = size.height / 2
-        val edge = Offset(radius,radius)
-        val end = Offset(radius + (size.width - size.height) * amount,radius)
-        drawLine(Color.White.copy(.17f),edge,Offset(size.width-radius,radius),size.height,StrokeCap.Round)
-        if (level != null && amount > 0f) {
-            drawCircle(Brush.radialGradient(listOf(accent.copy(.42f),Color.Transparent),
-                center = end, radius = 15.dp.toPx()), 15.dp.toPx(),end)
-            drawLine(Brush.horizontalGradient(listOf(accent,Color.White), endX = end.x),
-                edge,end,size.height,StrokeCap.Round)
-        }
+        val edge = Offset(radius, radius)
+        val end = Offset(radius + (size.width - size.height) * amount.value, radius)
+        drawLine(Color.White.copy(.17f), edge, Offset(size.width - radius, radius), size.height, StrokeCap.Round)
+        if (level == null || level == 0 || end.x <= edge.x) return@Canvas
+
+        val strength = light.value
+        drawTrail(end, accent, strength)
+        val fill = Brush.horizontalGradient(
+            listOf(accent, lerp(accent, Color.White, strength)),
+            startX = maxOf(edge.x, end.x - 18.dp.toPx()), endX = end.x
+        )
+        drawLine(fill, edge, end, size.height, StrokeCap.Round)
+    }
+}
+
+private fun DrawScope.drawTrail(end: Offset, accent: Color, strength: Float) {
+    val tip = end.x + size.height / 2
+    val length = minOf(40.dp.toPx(), tip)
+    val spread = minOf(8.dp.toPx(), length * .23f)
+    if (spread <= size.height / 2) return
+
+    // Wider layers peak farther back so the bloom narrows smoothly into the white tip.
+    val inner = minOf(18.dp.toPx(), length * .5f)
+    for (step in 1..12) {
+        val t = step / 12f
+        val height = size.height / 2 + (spread - size.height / 2) * t
+        val width = inner + (length - inner) * t
+        val right = tip - inner * .55f * t * t
+        val tint = lerp(Color.White, accent, minOf(1f, t * 2f))
+        val clear = tint.copy(alpha = 0f)
+        val brush = Brush.horizontalGradient(
+            0f to clear, .72f to tint.copy(alpha = .18f * strength * (1f - t * .92f)), 1f to clear,
+            startX = tip - width, endX = right
+        )
+        drawRect(brush, Offset(tip - width, end.y - height), Size(right - tip + width, 2 * height))
     }
 }
 

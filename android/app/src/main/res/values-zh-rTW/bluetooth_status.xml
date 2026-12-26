@@ -1,0 +1,16 @@
+<resources>
+    <string name="bt_off_title">藍牙已關閉</string>
+    <string name="bt_off_body">開啟藍牙以連接 AirPods。</string>
+    <string name="bt_enable">開啟藍牙</string>
+    <string name="bt_starting">正在開啟藍牙…</string>
+    <string name="bt_stopping">正在關閉藍牙…</string>
+    <string name="bt_unavailable">無法使用藍牙</string>
+    <string name="bt_pair_title">連接 AirPods</string>
+    <string name="bt_pair_body">在藍牙設定中選取你的 AirPods。</string>
+    <string name="bt_settings">開啟藍牙設定</string>
+    <string name="bt_permission_title">需要藍牙存取權限</string>
+    <string name="bt_permission_body">允許 OnePods 存取附近的裝置，以便尋找並連接你的 AirPods。</string>
+    <string name="bt_allow">允許存取</string>
+    <string name="bt_app_settings">開啟應用程式設定</string>
+    <string name="bt_connecting">正在連接 AirPods…</string>
+</resources>
