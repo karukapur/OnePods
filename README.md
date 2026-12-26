@@ -2,7 +2,7 @@
 
 # OnePods
 
-**AirPods controls for Android, designed for OxygenOS.**
+**AirPods controls for Android.**
 
 Check the charge in each earbud, switch listening modes, and decide when your AirPods should follow your phone. OnePods brings these controls together in a compact dashboard with a four-second connection alert.
 
@@ -13,12 +13,12 @@ Check the charge in each earbud, switch listening modes, and decide when your Ai
 [Download the beta](https://github.com/karukapur/OnePods/releases/tag/v1.1.0-beta.1) · [Installation](docs/installation.md) · [Compatibility](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md)
 
 <p align="center">
-<img width="31%" src="docs/images/audio.png" alt="Audio settings and listening modes">
-<img width="31%" src="docs/images/settings.png" alt="Live connection alerts and battery widget">
-<img width="31%" src="docs/images/switching.png" alt="Automatic switching preferences">
+  <a href="docs/images/dashboard.png"><img src="docs/images/dashboard.png" width="42%" alt="OnePods dashboard showing AirPods Pro battery levels and listening controls"></a>
+  &nbsp;&nbsp;
+  <a href="docs/images/popup.png"><img src="docs/images/popup.png" width="42%" alt="Expanded OnePods popup on the Android home screen with Noise Cancellation selected"></a>
 </p>
 
-*OnePlus 13s development build. Artwork and typography may differ in the beta.*
+<p align="center"><sub>OnePods dashboard and Home screen popup. Development build shown. Tap either screenshot for full resolution.</sub></p>
 
 ## What you can do
 
@@ -28,7 +28,7 @@ Check the charge in each earbud, switch listening modes, and decide when your Ai
 - Choose when calls or media can switch audio to your phone.
 - Add battery and listening widgets or use the Quick Settings tile.
 
-All supported controls are included without purchases. Android 13 is the installation minimum. Bluetooth compatibility varies, and some options require additional system access. The development build was tested on a OnePlus 13s running OxygenOS 17 with AirPods Pro 2. Other combinations need testing.
+All supported controls are included without purchases. Android 13 is the installation minimum. Bluetooth compatibility varies, and some options require additional system access.
 
 ## Build locally
 

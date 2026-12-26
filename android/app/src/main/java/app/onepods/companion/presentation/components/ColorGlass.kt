@@ -27,7 +27,7 @@ import app.onepods.companion.data.NoiseControlMode
 
 internal val LocalGlassInset = compositionLocalOf { 0.dp }
 
-// The rim is brightest along the lower edge, as on the OnePlus Clock controls.
+// The rim is brightest along the lower edge.
 @Composable
 internal fun Modifier.glassEdge(shape: Shape, strength: Float = 1f): Modifier {
     val dark = isSystemInDarkTheme()

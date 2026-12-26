@@ -179,11 +179,7 @@
     <string name="i_agree">同意する</string>
     <string name="compatibility_check_bypassed">互換性チェックがスキップされました。お使いのデバイスに互換性があることを確認しましたか？</string>
     <string name="not_compatible_update">お使いのデバイスは現在互換性がありません。続行するにはデバイスをアップデートしてください。</string>
-    <string name="not_compatitble_description">Androidの制限により、OnePodsを使用するにはより新しいバージョンのAndroidが必要です。
-        \n• Google Pixelデバイス: Android 16（3月のアップデート以降）および最新のGoogle Playシステムアップデートが必要
-        \n• OnePlusおよびOppoデバイス: Android 16が必要
-        \n• その他のすべてのデバイス: Android 17（OneUI 9、MagicOS 11、Nothing OS 5.0など）が必要
-    </string>
+    <string name="not_compatitble_description">ほとんどの端末では、OnePodsの利用にAndroid 17が必要です。一部の端末では、最新のシステム更新を適用したAndroid 16でも利用できます。AndroidとGoogle Playのシステム更新を確認してから、もう一度お試しください。</string>
     <string name="eq_low">低音域</string>
     <string name="eq_mid">中音域</string>
     <string name="eq_high">高音域</string>
