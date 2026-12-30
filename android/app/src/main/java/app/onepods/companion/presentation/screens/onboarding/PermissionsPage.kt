@@ -1,341 +1,140 @@
 package app.onepods.companion.presentation.screens.onboarding
 
+import android.Manifest.permission
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.toShape
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
-
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberMultiplePermissionsState
-import com.google.accompanist.permissions.rememberPermissionState
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.onepods.companion.R
 import app.onepods.companion.presentation.MaterialIcons
-import app.onepods.companion.presentation.components.ListItemOrientation
-import app.onepods.companion.presentation.components.StyledList
-import app.onepods.companion.presentation.components.StyledListItem
+import app.onepods.companion.presentation.components.glassEdge
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.rememberMultiplePermissionsState
+
+internal enum class AccessAction { Request, Settings, Granted }
+
+internal fun accessAction(granted: Boolean, denied: Boolean, rationale: Boolean) = when {
+    granted -> AccessAction.Granted
+    denied && !rationale -> AccessAction.Settings
+    else -> AccessAction.Request
+}
+
+private data class Access(val action: AccessAction, val request: () -> Unit)
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
-fun PermissionsPage(
-    onBackward: () -> Unit,
-    onForward: () -> Unit
-) {
-
-    var grantingAll = false
-
+private fun rememberAccess(vararg permissions: String): Access {
     val context = LocalContext.current
-    val canDrawOverlays = remember { mutableStateOf(Settings.canDrawOverlays(context)) }
-
-    val phonePermissionState = rememberMultiplePermissionsState(
-        listOf(
-            "android.permission.READ_PHONE_STATE",
-            "android.permission.ANSWER_PHONE_CALLS"
-        )
-    ) {
-        if (grantingAll) {
-            if (!canDrawOverlays.value) {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    "package:${context.packageName}".toUri()
-                )
-                context.startActivity(intent)
-            }
+    var denied by rememberSaveable { mutableStateOf(false) }
+    val state = rememberMultiplePermissionsState(permissions.toList()) { results ->
+        denied = results.values.any { !it }
+    }
+    val action = accessAction(state.allPermissionsGranted, denied, state.shouldShowRationale)
+    return Access(action) {
+        when (action) {
+            AccessAction.Request -> state.launchMultiplePermissionRequest()
+            AccessAction.Settings -> context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                "package:${context.packageName}".toUri()))
+            AccessAction.Granted -> Unit
         }
     }
+}
 
-
-    val notificationPermissionState = rememberPermissionState("android.permission.POST_NOTIFICATIONS") {
-        if (grantingAll) {
-            if (!phonePermissionState.allPermissionsGranted) phonePermissionState.launchMultiplePermissionRequest()
-            else if (!canDrawOverlays.value) canDrawOverlays.value = Settings.canDrawOverlays(context)
+@Composable
+internal fun PermissionsPage(back: () -> Unit, hasNext: Boolean, finish: () -> Unit) {
+    val context = LocalContext.current
+    val nearby = rememberAccess(permission.BLUETOOTH_CONNECT, permission.BLUETOOTH_SCAN,
+        permission.BLUETOOTH_ADVERTISE)
+    val notifications = rememberAccess(permission.POST_NOTIFICATIONS)
+    val calls = rememberAccess(permission.READ_PHONE_STATE, permission.ANSWER_PHONE_CALLS)
+    var overlays by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    LifecycleResumeEffect(context) {
+        overlays = Settings.canDrawOverlays(context)
+        onPauseOrDispose { }
+    }
+    val overlay = Access(if (overlays) AccessAction.Granted else AccessAction.Settings) {
+        try {
+            context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                "package:${context.packageName}".toUri()))
+        } catch (_: ActivityNotFoundException) {
+            context.startActivity(Intent(Settings.ACTION_SETTINGS))
         }
     }
+    val label = when (nearby.action) {
+        AccessAction.Granted -> if (hasNext) R.string.setup_continue else R.string.setup_finish
+        AccessAction.Settings -> R.string.bt_app_settings
+        AccessAction.Request -> R.string.setup_allow_nearby
+    }
+    SetupPage(stringResource(R.string.permissions), back, stringResource(label),
+        if (nearby.action == AccessAction.Granted) finish else nearby.request) {
+        AccessGroup(R.string.setup_required) {
+            AccessRow(MaterialIcons.bluetooth, R.string.setup_nearby,
+                if (nearby.action == AccessAction.Settings) R.string.setup_denied else R.string.setup_nearby_detail, nearby)
+        }
+        AccessGroup(R.string.setup_optional) {
+            AccessRow(MaterialIcons.notifications, R.string.setup_notifications, R.string.setup_notifications_detail, notifications)
+            HorizontalDivider(Modifier.padding(start = 60.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            AccessRow(MaterialIcons.call, R.string.setup_phone, R.string.setup_phone_detail, calls)
+            HorizontalDivider(Modifier.padding(start = 60.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            AccessRow(MaterialIcons.stack, R.string.setup_overlay, R.string.setup_overlay_detail, overlay)
+        }
+        Text(stringResource(R.string.setup_later), Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
-
-    val bluetoothPermissionsState = rememberMultiplePermissionsState(
-        listOf(
-            "android.permission.BLUETOOTH_CONNECT",
-            "android.permission.BLUETOOTH_SCAN",
-            "android.permission.BLUETOOTH",
-            "android.permission.BLUETOOTH_ADMIN",
-            "android.permission.BLUETOOTH_ADVERTISE"
-        )
-    ) {
-        if (grantingAll) {
-            if (!notificationPermissionState.status.isGranted) notificationPermissionState.launchPermissionRequest()
-            else if (!phonePermissionState.allPermissionsGranted) phonePermissionState.launchMultiplePermissionRequest()
-            else if (!canDrawOverlays.value) canDrawOverlays.value = Settings.canDrawOverlays(context)
+@Composable
+private fun AccessGroup(label: Int, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(Modifier.fillMaxWidth()) {
+        Text(stringResource(label), Modifier.padding(start = 16.dp, bottom = 8.dp).semantics { heading() },
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Surface(Modifier.fillMaxWidth().glassEdge(shape, .31f), shape = shape) {
+            Column(content = content)
         }
     }
+}
 
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                canDrawOverlays.value = Settings.canDrawOverlays(context)
-            }
+@Composable
+private fun AccessRow(icon: ImageVector, title: Int, detail: Int, access: Access) {
+    val colors = MaterialTheme.colorScheme
+    val granted = access.action == AccessAction.Granted
+    val status = stringResource(if (granted) R.string.setup_allowed else R.string.setup_not_allowed)
+    val onClickLabel = stringResource(if (access.action == AccessAction.Settings)
+        R.string.bt_app_settings else R.string.bt_allow)
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { stateDescription = status }
+        .then(if (granted) Modifier else Modifier.clickable(role = Role.Button,
+            onClickLabel = onClickLabel, onClick = access.request))
+        .padding(horizontal = 14.dp, vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(36.dp).background(colors.primary.copy(alpha = .12f), CircleShape),
+            contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(21.dp), tint = colors.primary)
         }
-
-        lifecycleOwner.lifecycle.addObserver(observer)
-
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(detail), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
-    }
-
-    val scrollState = rememberScrollState()
-
-    Box(
-        modifier = Modifier.background(
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            shape = RoundedCornerShape(24.dp)
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxSize()
-                .verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            StyledList(title = "Required Permissions") {
-                val animatedBluetoothIconColor by animateColorAsState(if (bluetoothPermissionsState.allPermissionsGranted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
-                val animatedBluetoothContainerColor by animateColorAsState(
-                    if (bluetoothPermissionsState.allPermissionsGranted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
-                )
-
-                StyledListItem(
-                    name = "Bluetooth",
-                    onClick = if (!bluetoothPermissionsState.allPermissionsGranted) {
-                        {
-                            grantingAll = false
-                            bluetoothPermissionsState.launchMultiplePermissionRequest()
-                        }
-                    } else null,
-                    description = "Required to communicate with AirPods",
-                    orientation = ListItemOrientation.Vertical,
-                    leadingContent = {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .background(
-                                    animatedBluetoothContainerColor,
-                                    androidx.compose.foundation.shape.CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = MaterialIcons.bluetooth,
-                                contentDescription = null,
-                                modifier = Modifier.size(24.dp),
-                                tint = animatedBluetoothIconColor
-                            )
-                        }
-                    },
-                )
-            }
-            StyledList(title = "Optional Permissions") {
-                val animatedNotificationsIconColor by animateColorAsState(
-                    if (notificationPermissionState.status.isGranted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                )
-                val animatedNotificationsContainerColor by animateColorAsState(
-                    if (notificationPermissionState.status.isGranted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
-                )
-                val animatedPhoneIconColor by animateColorAsState(if (phonePermissionState.allPermissionsGranted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
-                val animatedPhoneContainerColor by animateColorAsState(
-                    if (phonePermissionState.allPermissionsGranted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
-                )
-
-                StyledListItem(
-                    name = "Notifications",
-                    onClick = if (!notificationPermissionState.status.isGranted) {
-                        {
-                            grantingAll = false
-                            notificationPermissionState.launchPermissionRequest()
-                        }
-                    } else null,
-                    description = "Show battery status",
-                    orientation = ListItemOrientation.Vertical,
-                    leadingContent = {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .background(
-                                    animatedNotificationsContainerColor,
-                                    androidx.compose.foundation.shape.CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = MaterialIcons.notifications,
-                                contentDescription = null,
-                                modifier = Modifier.size(24.dp),
-                                tint = animatedNotificationsIconColor
-                            )
-                        }
-                    },
-                )
-                StyledListItem(
-                    name = "Phone",
-                    onClick = if (!phonePermissionState.allPermissionsGranted) {
-                        {
-                            grantingAll = false
-                            phonePermissionState.launchMultiplePermissionRequest()
-                        }
-                    } else null,
-                    description = "Respond to phone calls with head gestures",
-                    orientation = ListItemOrientation.Vertical,
-                    leadingContent = {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .background(
-                                    animatedPhoneContainerColor,
-                                    androidx.compose.foundation.shape.CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = MaterialIcons.call,
-                                contentDescription = null,
-                                modifier = Modifier.size(24.dp),
-                                tint = animatedPhoneIconColor
-                            )
-                        }
-                    },
-                )
-            }
-
-            val animatedOverlayIconColor by animateColorAsState(if (canDrawOverlays.value) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
-            val animatedOverlayContainerColor by animateColorAsState(if (canDrawOverlays.value) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest)
-
-            StyledListItem(
-                name = "Display over other apps",
-                onClick = if (!canDrawOverlays.value) {
-                    {
-                        grantingAll = false
-                        val intent = Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            "package:${context.packageName}".toUri()
-                        )
-                        context.startActivity(intent)
-                    }
-                } else null,
-                description = "Show a four-second battery alert when AirPods connect.",
-                orientation = ListItemOrientation.Vertical,
-                leadingContent = {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .background(
-                                animatedOverlayContainerColor,
-                                androidx.compose.foundation.shape.CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = MaterialIcons.stack,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp),
-                            tint = animatedOverlayIconColor
-                        )
-                    }
-                },
-            )
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilledIconButton(
-                    onClick = onBackward,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .size(IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Narrow)),
-                    shape = IconButtonDefaults.mediumRoundShape
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Default.ArrowBack,
-                        contentDescription = "backward",
-                        modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-                    )
-                }
-                Button(
-                    onClick = {
-                        grantingAll = true
-                        if (!bluetoothPermissionsState.allPermissionsGranted) bluetoothPermissionsState.launchMultiplePermissionRequest()
-                        else if (!notificationPermissionState.status.isGranted) notificationPermissionState.launchPermissionRequest()
-                        else if (!phonePermissionState.allPermissionsGranted) phonePermissionState.launchMultiplePermissionRequest()
-                        else if (!canDrawOverlays.value) canDrawOverlays.value =
-                            Settings.canDrawOverlays(context)
-                    },
-                    modifier = Modifier
-                        .height(IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Narrow).height)
-                        .weight(1f),
-                    enabled = !bluetoothPermissionsState.allPermissionsGranted || !notificationPermissionState.status.isGranted || !phonePermissionState.allPermissionsGranted || !canDrawOverlays.value
-                ) {
-                    Text(
-                        text = "Grant all",
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
-                FilledIconButton(
-                    onClick = onForward,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .size(
-                            IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Narrow)
-                        ),
-                    shape = IconButtonDefaults.mediumRoundShape,
-                    enabled = bluetoothPermissionsState.allPermissionsGranted
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Default.ArrowForward,
-                        contentDescription = "forward",
-                        modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-                    )
-                }
-            }
-        }
+        Icon(if (granted) Icons.Filled.Check else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            null, Modifier.size(22.dp), tint = if (granted) colors.primary else colors.onSurfaceVariant)
     }
 }

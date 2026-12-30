@@ -18,7 +18,6 @@
 
 package app.onepods.companion.presentation.theme
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.onepods.companion.R
 
-val onePodsFamily = FontFamily.SansSerif
+val onePodsFamily = FontFamily(Font(R.font.sf_pro))
 
 val AppleTypography = Typography().run {
     copy(

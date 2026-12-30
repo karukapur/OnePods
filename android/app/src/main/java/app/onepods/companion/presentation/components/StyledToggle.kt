@@ -63,7 +63,6 @@ import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.OnePodsTheme
 import app.onepods.companion.presentation.theme.LocalDesignSystem
 import app.onepods.companion.presentation.theme.sectionHeader
-
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 @Composable
@@ -129,7 +128,7 @@ fun StyledToggle(
                 text = description, style = TextStyle(
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onBackground.copy(0.6f),
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = FontFamily(Font(R.font.sf_pro)),
                 ), modifier = Modifier.padding(horizontal = 16.dp)
             )
         }

@@ -139,10 +139,7 @@ class BLEManager(private val context: Context) {
                 return
             }
 
-            if (mBluetoothLeScanner != null && mScanCallback != null) {
-                mBluetoothLeScanner?.stopScan(mScanCallback)
-                mScanCallback = null
-            }
+            if (mScanCallback != null) stopScanning()
 
             if (!btAdapter.isEnabled) {
                 Log.d(TAG, "Bluetooth is disabled")
@@ -203,12 +200,14 @@ class BLEManager(private val context: Context) {
             if (mBluetoothLeScanner != null && mScanCallback != null) {
                 Log.d(TAG, "Stopping BLE scanner")
                 mBluetoothLeScanner?.stopScan(mScanCallback)
-                mScanCallback = null
             }
-
+        } catch (t: RuntimeException) {
+            Log.w(TAG, "Could not stop BLE scan", t)
+        } finally {
+            // Android can reject stopScan after the adapter has already turned off.
+            mScanCallback = null
+            mBluetoothLeScanner = null
             cleanupHandler.removeCallbacks(cleanupRunnable)
-        } catch (t: Throwable) {
-            Log.e(TAG, "Error stopping BLE scanner", t)
         }
     }
 

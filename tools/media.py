@@ -7,7 +7,10 @@ import wave
 from array import array
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-root = Path(__file__).resolve().parents[1] / 'android/app/src/main/res'
+# Keep generated alternatives separate from the artwork used by release builds.
+root = Path(__file__).resolve().parents[1] / 'artifacts/illustrations'
+for folder in ('drawable', 'drawable-nodpi', 'raw', 'raw-night'):
+    (root / folder).mkdir(parents=True, exist_ok=True)
 drawables = root / 'drawable'
 
 def artwork(kind, model=2, pro=True):

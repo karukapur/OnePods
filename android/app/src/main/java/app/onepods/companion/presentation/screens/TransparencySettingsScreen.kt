@@ -18,6 +18,7 @@
 
 package app.onepods.companion.presentation.screens
 
+// import app.onepods.companion.utils.RadareOffsetFinder
 import android.annotation.SuppressLint
 import android.util.Log
 import androidx.compose.foundation.background
@@ -75,7 +76,6 @@ import app.onepods.companion.presentation.components.StyledToggle
 import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.LocalDesignSystem
 import app.onepods.companion.presentation.viewmodel.AirPodsViewModel
-
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 private const val TAG = "TransparencySettings"
@@ -211,8 +211,8 @@ fun TransparencySettingsScreen(viewModel: AirPodsViewModel) {
                 onValueChange = {
                     amplificationSliderValue.floatValue = it
                 },
-                startIcon = "−",
-                endIcon = "+",
+                startIcon = "􀊥",
+                endIcon = "􀊩",
                 independent = true
             )
 
@@ -266,7 +266,7 @@ fun TransparencySettingsScreen(viewModel: AirPodsViewModel) {
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = textColor.copy(alpha = 0.6f),
-                    fontFamily = FontFamily.SansSerif
+                    fontFamily = FontFamily(Font(R.font.sf_pro))
                 ),
                 modifier = Modifier.padding(16.dp, bottom = 4.dp)
             )

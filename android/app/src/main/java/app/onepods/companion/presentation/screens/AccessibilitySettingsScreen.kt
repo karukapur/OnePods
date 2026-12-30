@@ -18,6 +18,7 @@
 
 package app.onepods.companion.presentation.screens
 
+// import app.onepods.companion.utils.RadareOffsetFinder
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +61,6 @@ import app.onepods.companion.presentation.components.StyledToggle
 import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.LocalDesignSystem
 import app.onepods.companion.presentation.viewmodel.AirPodsViewModel
-
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -228,8 +228,8 @@ fun AccessibilitySettingsScreen(viewModel: AirPodsViewModel, navigateToTranspare
             },
             valueRange = 0f..100f,
             snapPoints = listOf(75f),
-            startIcon = "−",
-            endIcon = "+",
+            startIcon = "\uDBC0\uDEA1",
+            endIcon = "\uDBC0\uDEA9",
             independent = true,
         )
 

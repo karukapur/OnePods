@@ -24,6 +24,8 @@ Check the charge in each earbud, switch listening modes, and decide when your Ai
 
 - Turn Bluetooth on from the dashboard and let OnePods try your saved AirPods once if needed.
 - Expand the connection alert to see battery levels and swipe up to collapse it.
+- Manage the ongoing service notification separately from the connection alert in Settings → Connection alerts.
+- Reconnect audio from the dashboard after another device reverses a switch.
 - See left, right and case percentages when the AirPods report them.
 - Switch between Transparency, Adaptive Audio, Noise Cancellation and Off on compatible models.
 - Adjust Conversation Awareness, Personalized Volume and press-and-hold actions.
@@ -45,4 +47,4 @@ The debug APK is in `app/build/outputs/apk/debug/`. See [contributing and releas
 
 ## License and origins
 
-OnePods is a modified version of LibrePods, updated 26 December 2026. The project is free software under [GPLv3 or later](LICENSE), without warranty. [Source credits and changes](NOTICE.md).
+OnePods is a modified version of LibrePods, updated 30 December 2026. The project is free software under [GPLv3 or later](LICENSE), without warranty. [Source credits and changes](NOTICE.md).

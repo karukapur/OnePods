@@ -55,7 +55,6 @@ import androidx.compose.ui.unit.sp
 import app.onepods.companion.R
 import app.onepods.companion.data.BatteryStatus
 import app.onepods.companion.presentation.theme.OnePodsTheme
-
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -176,9 +175,9 @@ fun BatteryIndicator(
             }
 
             Text(
-                text = "•", style = TextStyle(
+                text = "\uDBC0\uDEE6", style = TextStyle(
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = FontFamily(Font(R.font.sf_pro)),
                     color = batteryFillColor,
                     textAlign = TextAlign.Center
                 ), modifier = Modifier.scale(scaleAnim.value)
@@ -192,7 +191,7 @@ fun BatteryIndicator(
             color = batteryTextColor,
             style = TextStyle(
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = FontFamily(Font(R.font.sf_pro)),
                 textAlign = TextAlign.Center
             ),
         )

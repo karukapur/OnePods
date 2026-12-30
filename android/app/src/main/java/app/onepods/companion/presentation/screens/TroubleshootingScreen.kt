@@ -88,7 +88,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
-
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
@@ -228,6 +227,7 @@ fun TroubleshootingScreen() {
                 .padding(horizontal = 16.dp)
         ) {
             Spacer(modifier = Modifier.height(topPadding))
+            BackgroundActivitySettings()
 
             Text(
                 text = stringResource(R.string.saved_logs),
@@ -235,7 +235,7 @@ fun TroubleshootingScreen() {
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = textColor.copy(alpha = 0.6f),
-                    fontFamily = FontFamily.SansSerif
+                    fontFamily = FontFamily(Font(R.font.sf_pro))
                 ),
                 modifier = Modifier.padding(16.dp, bottom = 4.dp, top = 8.dp)
             )
@@ -376,7 +376,7 @@ fun TroubleshootingScreen() {
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Light,
                             color = textColor.copy(alpha = 0.6f),
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = FontFamily(Font(R.font.sf_pro))
                         ),
                         modifier = Modifier.padding(16.dp, bottom = 2.dp, top = 8.dp)
                     )
@@ -791,7 +791,7 @@ fun TroubleshootingScreen() {
                             style = TextStyle(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 20.sp,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = FontFamily(Font(R.font.sf_pro))
                             ),
                             color = textColor
                         )
@@ -800,7 +800,7 @@ fun TroubleshootingScreen() {
                                 .format(Date(selectedLogFile?.lastModified() ?: 0)),
                             fontSize = 14.sp,
                             color = textColor.copy(alpha = 0.7f),
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = FontFamily(Font(R.font.sf_pro))
                         )
                     }
 

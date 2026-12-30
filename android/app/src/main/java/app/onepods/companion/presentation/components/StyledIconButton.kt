@@ -77,7 +77,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastCoerceAtMost
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.lerp
-
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
@@ -119,7 +118,7 @@ fun StyledIconButton(
                             text = icon,
                             style = TextStyle(
                                 fontSize = 20.sp,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = FontFamily(Font(R.font.sf_pro))
                             )
                         )
                     }
@@ -134,7 +133,7 @@ fun StyledIconButton(
                             text = icon,
                             style = TextStyle(
                                 fontSize = 20.sp,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = FontFamily(Font(R.font.sf_pro))
                             )
                         )
                     }
@@ -149,7 +148,7 @@ fun StyledIconButton(
                             text = icon,
                             style = TextStyle(
                                 fontSize = 20.sp,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = FontFamily(Font(R.font.sf_pro))
                             )
                         )
                     }
@@ -164,7 +163,7 @@ fun StyledIconButton(
                             text = icon,
                             style = TextStyle(
                                 fontSize = 20.sp,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = FontFamily(Font(R.font.sf_pro))
                             )
                         )
                     }
@@ -411,7 +410,7 @@ half4 main(float2 coord) {
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Normal,
                         color = if (iconTint.isSpecified) iconTint else if (darkMode) Color.White else Color.Black,
-                        fontFamily = FontFamily.SansSerif
+                        fontFamily = FontFamily(Font(R.font.sf_pro))
                     )
                 )
             }
@@ -431,7 +430,7 @@ fun StyledIconButtonPreview() {
             RoundedCornerShape(28.dp)
         ), contentAlignment = Alignment.Center) {
         StyledIconButton(
-            icon = "⚙",
+            icon = "􀍟",
             onClick = { }
         )
     }

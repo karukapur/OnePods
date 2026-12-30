@@ -52,15 +52,14 @@ import app.onepods.companion.data.Battery
 import app.onepods.companion.data.BatteryComponent
 import app.onepods.companion.data.BatteryStatus
 import app.onepods.companion.presentation.theme.OnePodsTheme
-
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 @Composable
 fun BatteryView(
     batteryList: List<Battery>,
     caseRes: Int,
-    leftRes: Int = R.drawable.pod_left,
-    rightRes: Int = R.drawable.pod_right
+    leftRes: Int = R.drawable.airpods_pro_2_left,
+    rightRes: Int = R.drawable.airpods_pro_2_right
 ) {
     val colors = MaterialTheme.colorScheme
     BatteryShell(Modifier.fillMaxWidth()) {
@@ -111,7 +110,7 @@ fun BatteryViewPreview() {
         ) {
             BatteryView(
                 batteryList = fakeBattery,
-                caseRes = R.drawable.pod_case
+                caseRes = R.drawable.airpods_5_case
             )
         }
     }

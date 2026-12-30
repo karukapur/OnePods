@@ -20,12 +20,14 @@ class NotchActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val service = ServiceManager.getService() ?: return finish()
-        service.dismissConnectionAlert()
         if (!model.isReady) {
             model.init(service, ControlCommandRepository(service.aacpManager),
                 getSharedPreferences("settings", MODE_PRIVATE), applicationContext, alertOnly = true)
         }
-        if (!model.uiState.value.isLocallyConnected) return finish()
+        if (!model.uiState.value.isLocallyConnected) {
+            service.dismissConnectionAlert()
+            return finish()
+        }
         enableEdgeToEdge()
         setContent {
             OnePodsTheme {
@@ -35,6 +37,7 @@ class NotchActivity : ComponentActivity() {
                     request = model::requestAlertMode,
                     dismiss = ::finish,
                     startExpanded = true,
+                    onPresented = service::dismissConnectionAlert,
                     restorePill = {
                         if (model.uiState.value.isLocallyConnected) service.showConnectionAlert()
                     },

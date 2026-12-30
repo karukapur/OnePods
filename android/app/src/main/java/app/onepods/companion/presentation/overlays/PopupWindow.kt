@@ -19,7 +19,6 @@
 
 package app.onepods.companion.presentation.overlays
 
-
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
@@ -222,7 +221,7 @@ class PopupWindow(
 
         batteryLeftText.text = batteryList.find { it.component == BatteryComponent.LEFT }?.let {
             if (it.status != BatteryStatus.DISCONNECTED) {
-                "L    ${it.level}%"
+                "\uDBC3\uDC8E    ${it.level}%"
             } else {
                 ""
             }
@@ -230,7 +229,7 @@ class PopupWindow(
 
         batteryRightText.text = batteryList.find { it.component == BatteryComponent.RIGHT }?.let {
             if (it.status != BatteryStatus.DISCONNECTED) {
-                "R    ${it.level}%"
+                "\uDBC3\uDC8D    ${it.level}%"
             } else {
                 ""
             }
@@ -238,7 +237,7 @@ class PopupWindow(
 
         batteryCaseText.text = batteryList.find { it.component == BatteryComponent.CASE }?.let {
             if (it.status != BatteryStatus.DISCONNECTED) {
-                "Case    ${it.level}%"
+                "\uDBC3\uDE6C    ${it.level}%"
             } else {
                 ""
             }

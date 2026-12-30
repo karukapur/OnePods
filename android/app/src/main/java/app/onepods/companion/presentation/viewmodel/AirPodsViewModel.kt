@@ -18,7 +18,6 @@
 
 package app.onepods.companion.presentation.viewmodel
 
-
 import app.onepods.companion.data.EnableReconnect
 import app.onepods.companion.data.BluetoothStatus
 import app.onepods.companion.data.canReconnect
@@ -69,6 +68,7 @@ data class AirPodsUiState(
     val isLocallyConnected: Boolean = false,
     val bluetoothStatus: BluetoothStatus = BluetoothStatus.Ready,
     val reconnecting: Boolean = false,
+    val reconnectAvailable: Boolean = false,
 
     val instance: AirPodsInstance? = null,
     val capabilities: Set<Capability> = emptySet(),
@@ -197,6 +197,7 @@ class AirPodsViewModel(
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var appContext: Context
     private lateinit var service: AirPodsService
+    private var reconnectObserver: kotlinx.coroutines.Job? = null
     private lateinit var controlRepo: ControlCommandRepository
 
     var isReady by mutableStateOf(false)
@@ -219,6 +220,12 @@ class AirPodsViewModel(
             loadCurrentStatus()
             isReady = true
             return
+        }
+        reconnectObserver?.cancel()
+        reconnectObserver = viewModelScope.launch {
+            service.reconnectAvailable.collect { available ->
+                _uiState.update { it.copy(reconnectAvailable = available) }
+            }
         }
         bluetoothObserver?.cancel()
         bluetoothObserver = viewModelScope.launch {
@@ -577,6 +584,8 @@ class AirPodsViewModel(
             )
         }
     }
+
+    fun reconnectAfterReverse() = service.reconnectAfterReverse()
 
     private var bluetoothObserver: Job? = null
     private var reconnectJob: Job? = null

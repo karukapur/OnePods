@@ -6,3 +6,5 @@ android/gradlew text eol=lf
 *.mp4 binary
 *.wav binary
 *.jar binary
+
+*.otf binary

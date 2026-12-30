@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import app.onepods.companion.R
 import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.LocalDesignSystem
-
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 @Composable
@@ -41,8 +40,8 @@ fun AboutCard(
     val serialNumbers = when (LocalDesignSystem.current) {
         DesignSystem.Apple -> listOf(
             serialNumbers[0],
-            "L ${serialNumbers[1]}",
-            "R ${serialNumbers[2]}"
+            "􀀛 ${serialNumbers[1]}",
+            "􀀧 ${serialNumbers[2]}"
         )
 
         DesignSystem.Material -> listOf(

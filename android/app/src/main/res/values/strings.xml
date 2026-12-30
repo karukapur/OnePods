@@ -185,4 +185,30 @@
     <string name="eq_mid">Mid</string>
     <string name="eq_high">High</string>
     <string name="update_m3e_description" translatable="false">View both earbuds at a glance, switch listening modes and customize controls for your AirPods. Features vary by model.</string>
+    <string name="ongoing_notification">Ongoing notification</string>
+    <string name="ongoing_enabled">Enabled. Turn off only Background Service Status to hide it. Automatic detection and Live Alerts will still work.</string>
+    <string name="ongoing_hidden">Hidden. Automatic detection and Live Alerts can still work. Tap to show this notification again.</string>
+    <string name="ongoing_blocked">All OnePods notifications are off, including Live Alerts. Tap to manage notifications.</string>
+    <string name="ongoing_missing">The monitoring notification is not set up yet. Tap to manage app notifications.</string>
+    <string name="background_activity">Background activity</string>
+    <string name="background_restricted">Android restricts background activity. Open App info and check battery usage for OnePods.</string>
+    <string name="background_allowed">Android reports no background restriction.</string>
+    <string name="battery_optimized">Battery optimization is on. This is the default on most phones.</string>
+    <string name="battery_exempt">OnePods is exempt from Android battery optimization.</string>
+    <string name="background_advice">Only change these settings if OnePods misses connections while your phone is idle. Allowing more background activity can increase battery use.</string>
+    <string name="background_xiaomi">On Xiaomi, search Settings for Background autostart and enable it for OnePods.</string>
+    <string name="background_samsung">On Samsung, open Battery → Background usage limits. Remove OnePods from sleeping and deep sleeping apps, then add it to Never sleeping apps if available.</string>
+    <string name="background_vivo">On vivo, open Battery → Background power consumption management and allow OnePods to run in the background.</string>
+    <string name="background_oneplus">On OnePlus, tap App info, then Battery usage → Allow background activity.</string>
+    <string name="background_app_info">App info</string>
+    <string name="background_battery_settings">Battery optimization</string>
+    <string name="background_settings_unavailable">Could not open settings. Find OnePods under Settings → Apps.</string>
+    <string name="background_notification">Background Service Status</string>
+    <string name="background_notification_message">Ready to detect your AirPods. Tap to hide this notification.</string>
+    <string name="reconnect_audio">Reconnect audio to this phone</string>
+    <string name="describe_your_issue">Describe your issue</string>
+    <string name="subject">Subject</string>
+    <string name="material3e">Material 3 Expressive</string>
+    <string name="update_equalizer_description">Adjust low, mid and high frequencies on supported AirPods. Availability depends on firmware.</string>
+    <string name="share_issue">Share an issue report</string>
 </resources>

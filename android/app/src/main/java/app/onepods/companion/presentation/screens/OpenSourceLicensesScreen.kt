@@ -78,7 +78,7 @@ fun OpenSourceLicensesScreen() {
                 .use { it.readText() }
         }
         androidx.compose.material3.Text(
-            "OnePods • Modified 26 December 2026\nBased on LibrePods © 2025 LibrePods contributors. GPLv3 or later. Distributed without warranty."
+            "OnePods • Modified 30 December 2026\nBased on LibrePods © 2025 LibrePods contributors. GPLv3 or later. Distributed without warranty."
         )
         androidx.compose.material3.TextButton(onClick = {
             context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,

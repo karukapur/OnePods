@@ -82,7 +82,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
@@ -284,7 +283,7 @@ fun EqualizerCard(
             //                            text = "Written into Changes",
             //                            style = TextStyle(
             //                                fontSize = 16.sp,
-            //                                fontFamily = FontFamily.SansSerif,
+            //                                fontFamily = FontFamily(Font(R.font.sf_pro)),
             //                                fontWeight = FontWeight.Bold,
             //                                color = if (isSystemInDarkTheme()) Color.White else Color.Black
             //                            )
@@ -294,7 +293,7 @@ fun EqualizerCard(
             //                            text = "Avalon Emerson",
             //                            style = TextStyle(
             //                                fontSize = 14.sp,
-            //                                fontFamily = FontFamily.SansSerif,
+            //                                fontFamily = FontFamily(Font(R.font.sf_pro)),
             //                                fontWeight = FontWeight.Normal,
             //                                color = if (isSystemInDarkTheme()) Color.White else Color.Black
             //                            )
@@ -318,10 +317,10 @@ fun EqualizerCard(
             //                            label = "media_icon"
             //                        ) { p ->
             //                            Text(
-            //                                text = if (p) "•" else "•",
+            //                                text = if (p) "􀊄" else "􀊆",
             //                                style = TextStyle(
             //                                    fontSize = 24.sp,
-            //                                    fontFamily = FontFamily.SansSerif,
+            //                                    fontFamily = FontFamily(Font(R.font.sf_pro)),
             //                                    fontWeight = FontWeight.Normal,
             //                                    color = Color(0xFF0091FF),
             //                                    textAlign = TextAlign.Center
@@ -545,7 +544,7 @@ fun EqualizerCard(
                                 text = stringResource(R.string.eq_low).uppercase(),
                                 style = TextStyle(
                                     fontSize = 14.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = FontFamily(Font(R.font.sf_pro)),
                                     fontWeight = FontWeight.Bold,
                                     color = (if (isSystemInDarkTheme()) Color.White else Color.Black).copy(
                                         0.2f
@@ -562,7 +561,7 @@ fun EqualizerCard(
                                 text = stringResource(R.string.eq_mid).uppercase(),
                                 style = TextStyle(
                                     fontSize = 14.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = FontFamily(Font(R.font.sf_pro)),
                                     fontWeight = FontWeight.Bold,
                                     color = (if (isSystemInDarkTheme()) Color.White else Color.Black).copy(
                                         0.2f
@@ -579,7 +578,7 @@ fun EqualizerCard(
                                 text = stringResource(R.string.eq_high).uppercase(),
                                 style = TextStyle(
                                     fontSize = 14.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = FontFamily(Font(R.font.sf_pro)),
                                     fontWeight = FontWeight.Bold,
                                     color = (if (isSystemInDarkTheme()) Color.White else Color.Black).copy(
                                         0.2f

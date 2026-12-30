@@ -16,32 +16,27 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-@file:OptIn(ExperimentalEncodingApi::class)
-
 package app.onepods.companion.receivers
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-import kotlin.io.encoding.ExperimentalEncodingApi
+import android.util.Log
+import app.onepods.companion.services.canStartMonitoring
 import app.onepods.companion.services.AirPodsService
 
 class BootReceiver: BroadcastReceiver() {
-    override fun onReceive(context: Context?, intent: Intent?) {
-        when (intent?.action) {
-            Intent.ACTION_MY_PACKAGE_REPLACED -> try { context?.startForegroundService(
-                Intent(
-                    context,
-                    AirPodsService::class.java
-                )
-            ) } catch (e: Exception) { e.printStackTrace() }
-            Intent.ACTION_BOOT_COMPLETED -> try { context?.startForegroundService(
-                Intent(
-                    context,
-                    AirPodsService::class.java
-                )
-            ) } catch (e: Exception) { e.printStackTrace() }
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
+            intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        if (!context.canStartMonitoring()) return
+        try {
+            context.startForegroundService(Intent(context, AirPodsService::class.java))
+        } catch (error: IllegalStateException) {
+            Log.w("BootReceiver", "Android blocked background startup", error)
+        } catch (error: SecurityException) {
+            Log.w("BootReceiver", "Missing permission for background startup", error)
         }
     }
 }

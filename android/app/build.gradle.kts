@@ -141,13 +141,13 @@ aboutLibraries {
 
 tasks.register<Copy>("collectReleaseArtifacts") {
     dependsOn("assembleRelease", "bundleRelease")
-    into(rootProject.file("../release"))
+    into(rootProject.file("../artifacts/release"))
     from(layout.buildDirectory.dir("outputs/apk/release")) {
         include("*.apk")
-        rename("app-(.*)", "OnePods-$1")
+        rename("app-release(.*)", "OnePods-$appVersionName$1")
     }
     from(layout.buildDirectory.dir("outputs/bundle/release")) {
         include("*.aab")
-        rename("app-(.*)", "OnePods-$1")
+        rename("app-release(.*)", "OnePods-$appVersionName$1")
     }
 }

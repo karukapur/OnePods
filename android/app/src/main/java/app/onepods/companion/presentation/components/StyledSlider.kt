@@ -82,7 +82,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
-
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
@@ -286,7 +285,7 @@ fun StyledSlider(
                     ) {
 
                         startIcon?.let {
-                            Text(it, fontFamily = FontFamily.SansSerif)
+                            Text(it, fontFamily = FontFamily(Font(R.font.sf_pro)))
                             Spacer(Modifier.width(12.dp))
                         }
 
@@ -318,7 +317,7 @@ fun StyledSlider(
 
                         endIcon?.let {
                             Spacer(Modifier.width(12.dp))
-                            Text(it, fontFamily = FontFamily.SansSerif)
+                            Text(it, fontFamily = FontFamily(Font(R.font.sf_pro)))
                         }
                     }
                 }
@@ -393,7 +392,7 @@ fun StyledSlider(
                                             fontSize = 16.sp,
                                             fontWeight = FontWeight.Normal,
                                             color = labelTextColor,
-                                            fontFamily = FontFamily.SansSerif
+                                            fontFamily = FontFamily(Font(R.font.sf_pro))
                                         )
                                     )
                                     Text(
@@ -402,7 +401,7 @@ fun StyledSlider(
                                             fontSize = 16.sp,
                                             fontWeight = FontWeight.Normal,
                                             color = labelTextColor,
-                                            fontFamily = FontFamily.SansSerif
+                                            fontFamily = FontFamily(Font(R.font.sf_pro))
                                         )
                                     )
                                 }
@@ -429,7 +428,7 @@ fun StyledSlider(
                                                 fontSize = 18.sp,
                                                 fontWeight = FontWeight.Normal,
                                                 color = accentColor,
-                                                fontFamily = FontFamily.SansSerif
+                                                fontFamily = FontFamily(Font(R.font.sf_pro))
                                             ),
                                             modifier = Modifier
                                                 .padding(horizontal = 12.dp)
@@ -481,7 +480,7 @@ fun StyledSlider(
                                                 fontSize = 18.sp,
                                                 fontWeight = FontWeight.Normal,
                                                 color = accentColor,
-                                                fontFamily = FontFamily.SansSerif
+                                                fontFamily = FontFamily(Font(R.font.sf_pro))
                                             ),
                                             modifier = Modifier
                                                 .padding(horizontal = 12.dp)
@@ -679,7 +678,7 @@ fun StyledSlider(
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = labelTextColor.copy(alpha = 0.6f),
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = FontFamily(Font(R.font.sf_pro))
                             ),
                             modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp)
                         )
@@ -705,7 +704,7 @@ fun StyledSlider(
                                 color = (if (isSystemInDarkTheme()) Color.White else Color.Black).copy(
                                     alpha = 0.6f
                                 ),
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = FontFamily(Font(R.font.sf_pro))
                             ),
                             modifier = Modifier
                                 .padding(horizontal = 18.dp, vertical = 4.dp)

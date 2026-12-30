@@ -20,6 +20,7 @@
 
 package app.onepods.companion.presentation.screens
 
+// import app.onepods.companion.utils.RadareOffsetFinder
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import app.onepods.companion.data.BluetoothStatus
@@ -81,7 +82,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.highlight.Highlight
@@ -183,6 +183,7 @@ fun AirPodsSettingsRoute(
             navigateToMicrophoneSettings = navigateToMicrophoneSettings,
 
             activateDemoMode = viewModel::activateDemoMode,
+            reconnectAfterReverse = viewModel::reconnectAfterReverse,
             enableResult = viewModel::bluetoothEnableResult,
             reconnectFromSavedMac = viewModel::reconnectFromSavedMac
         )
@@ -227,6 +228,7 @@ fun AirPodsSettingsScreen(
         activateDemoMode: () -> Unit,
         reconnectFromSavedMac: () -> Unit,
         enableResult: (Boolean) -> Unit = {},
+        reconnectAfterReverse: () -> Unit = {},
 ) {
     val sharedPreferences = LocalContext.current.getSharedPreferences("settings", MODE_PRIVATE)
     var deviceName by remember {
@@ -279,15 +281,24 @@ fun AirPodsSettingsScreen(
                 item(key = "battery") {
                     BatteryView(
                         batteryList = state.battery,
-                        leftRes = state.instance?.model?.leftBudsRes ?: R.drawable.pod_left,
-                        rightRes = state.instance?.model?.rightBudsRes ?: R.drawable.pod_right,
-                        caseRes = state.instance?.model?.caseRes ?: R.drawable.pod_case
+                        leftRes = state.instance?.model?.leftBudsRes ?: R.drawable.airpods_pro_2_left,
+                        rightRes = state.instance?.model?.rightBudsRes ?: R.drawable.airpods_pro_2_right,
+                        caseRes = state.instance?.model?.caseRes ?: R.drawable.airpods_pro_2_case
                     )
                 }
                 item(key = "spacer_battery") {
                     Spacer(modifier = Modifier.height(16.dp))
                 }
 
+                if (state.reconnectAvailable) {
+                    item(key = "reconnect_audio") {
+                        StyledListItem(
+                            name = stringResource(R.string.reconnect_audio),
+                            onClick = reconnectAfterReverse,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
                 item(key = "name") {
                     StyledListItem(
                         name = stringResource(R.string.name),
@@ -510,7 +521,7 @@ fun AirPodsSettingsScreen(
                         Text(
                             text = stringResource(R.string.disconnect),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Start,
                             modifier = Modifier.fillMaxWidth()
                         )

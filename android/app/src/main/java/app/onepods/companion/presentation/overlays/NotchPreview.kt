@@ -2,6 +2,8 @@ package app.onepods.companion.presentation.overlays
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -14,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -43,10 +46,7 @@ import app.onepods.companion.presentation.components.available
 import app.onepods.companion.presentation.components.rememberBlurAllowed
 import app.onepods.companion.presentation.viewmodel.AirPodsUiState
 
-private const val PillExpansionDelay = 75
-private const val ExpandMillis = 240
-private const val CollapseMillis = 205
-private const val PillDelayMillis = 55
+private const val ExpandMillis = 340
 private val DragRange = 120.dp
 private val ReturnSpring = spring<Float>(dampingRatio = .82f, stiffness = 520f)
 
@@ -76,15 +76,17 @@ internal fun NotchPreview(
     request: suspend (NoiseControlMode) -> Boolean,
     dismiss: () -> Unit,
     startExpanded: Boolean = false,
+    inlineDemo: Boolean = false,
+    onPresented: () -> Unit = {},
     restorePill: () -> Unit = {},
 ) {
     val activity = LocalActivity.current as? androidx.activity.ComponentActivity ?: return
     val density = LocalDensity.current
-    val top = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding() + if (startExpanded) 0.dp else 54.dp
+    val top = if (inlineDemo) 8.dp else WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding() + if (startExpanded) 0.dp else 54.dp
     val latestDismiss by rememberUpdatedState(dismiss)
     val startedConnected = remember { state.isLocallyConnected }
 
-    DisposableEffect(activity) {
+    if (!inlineDemo) DisposableEffect(activity) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_PAUSE) latestDismiss()
         }
@@ -97,44 +99,73 @@ internal fun NotchPreview(
     val capsule = remember { Animatable(0f) }
     val expansion = remember { Animatable(0f) }
     val latestRestore by rememberUpdatedState(restorePill)
+    val latestPresented by rememberUpdatedState(onPresented)
+    val connected by rememberUpdatedState(state.isLocallyConnected)
+    var releaseVelocity by remember { mutableFloatStateOf(0f) }
     val range = with(density) { DragRange.toPx() }
     var offset by remember { mutableFloatStateOf(0f) }
     var rebound by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
+    val progress by remember(range) {
+        derivedStateOf { alertProgress(expansion.value, -offset / range) }
+    }
     val drag = rememberDraggableState { delta ->
-        offset = (offset + delta).coerceIn(-range, 0f)
+        if (phase == Phase.Expanded) offset = (offset + delta).coerceIn(-range, 0f)
     }
     val close = {
         rebound?.cancel()
         phase = Phase.Leaving
     }
-    BackHandler { close() }
+    BackHandler(enabled = !inlineDemo || phase != Phase.Compact) { close() }
     LaunchedEffect(state.isLocallyConnected) {
-        if (startedConnected && !state.isLocallyConnected) latestDismiss()
+        if (startedConnected && !state.isLocallyConnected) close()
     }
     LaunchedEffect(phase) {
         when (phase) {
-            Phase.Compact -> {
-                capsule.animateTo(1f, tween(305, easing = FastOutSlowInEasing))
+            Phase.Compact -> coroutineScope {
+                launch { capsule.animateTo(1f, tween(320, easing = FastOutSlowInEasing)) }
+                if (inlineDemo) return@coroutineScope
                 delay(4000)
                 close()
             }
-            Phase.Expanded -> {
-                coroutineScope {
-                    launch { capsule.animateTo(0f, tween(275, easing = FastOutSlowInEasing)) }
-                    launch { expansion.animateTo(1f, tween(ExpandMillis, delayMillis = if (startExpanded) 0 else PillExpansionDelay, easing = FastOutSlowInEasing)) }
+            Phase.Expanded -> coroutineScope {
+                if (startExpanded) launch {
+                    // Let a visible card frame draw before cancelling the system notification.
+                    snapshotFlow { progress }.first { it >= .12f }
+                    withFrameNanos { }
+                    latestPresented()
                 }
+                expansion.animateTo(1f, tween(ExpandMillis, easing = FastOutSlowInEasing))
             }
             Phase.Leaving -> {
-                if (expansion.value > 0f) coroutineScope {
-                    launch { expansion.animateTo(0f, tween(CollapseMillis, easing = FastOutSlowInEasing)) }
-                    if (!startExpanded) launch { capsule.animateTo(1f, tween(260, delayMillis = PillDelayMillis)) }
+                val start = progress
+                var restored = false
+                fun restore() {
+                    if (startExpanded && connected && !restored) {
+                        restored = true
+                        latestRestore()
+                    }
                 }
-                if (startExpanded) {
-                    latestRestore()
-                } else {
-                    capsule.animateTo(0f, tween(240))
+                if (start > 0f) {
+                    val duration = collapseMillis(start, -releaseVelocity / density.density)
+                    // Match the initial easing slope to the finger's velocity.
+                    val slope = (-releaseVelocity * .7f / range * duration / 1000f / start)
+                        .coerceIn(0f, 4f)
+                    val easing = CubicBezierEasing(.22f, .22f * slope, .32f, 1f)
+                    val target = expansion.value - start
+                    expansion.animateTo(target, tween(duration, easing = easing)) {
+                        if (value - target <= .22f) restore()
+                    }
                 }
+                restore()
+                if (inlineDemo) {
+                    offset = 0f
+                    expansion.snapTo(0f)
+                    releaseVelocity = 0f
+                    phase = Phase.Compact
+                    return@LaunchedEffect
+                }
+                if (!startExpanded) capsule.animateTo(0f, tween(260, easing = FastOutSlowInEasing))
                 latestDismiss()
             }
         }
@@ -161,38 +192,49 @@ internal fun NotchPreview(
         }
     }
     Box(Modifier.fillMaxSize().semantics { isTraversalGroup = true }) {
-        Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null,
+        if (inlineDemo && phase == Phase.Compact) {
+            Text(stringResource(R.string.setup_tap_pill), Modifier.align(Alignment.Center)
+                .clickable(role = Role.Button) { phase = Phase.Expanded }
+                .padding(vertical = 14.dp),
+                color = Color.White, style = MaterialTheme.typography.titleMedium)
+        }
+        if (!inlineDemo || phase != Phase.Compact) Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null,
             onClickLabel = stringResource(R.string.notch_dismiss), onClick = close))
         val aggregate = listOfNotNull(state.level(BatteryComponent.LEFT),state.level(BatteryComponent.RIGHT)).minOrNull()
-        if (capsule.value > 0f) {
+        if (!startExpanded && capsule.value > 0f && progress < .24f) {
             Box(Modifier.align(Alignment.TopCenter).offset(y = top)
+                .graphicsLayer { alpha = (1f - reveal(progress, 0f, .24f)) * reveal(capsule.value, 0f, .42f) }
                 .size(102.dp,48.dp).clip(CircleShape)
                 .clickable(remember { MutableInteractionSource() },null,
-                    enabled = phase == Phase.Compact && capsule.value > .2f, onClickLabel = stringResource(R.string.notch_expand),
+                    enabled = phase == Phase.Compact && capsule.value > .9f, onClickLabel = stringResource(R.string.notch_expand),
                     role = Role.Button) { phase = Phase.Expanded }, contentAlignment = Alignment.Center) {
-                CameraCapsule(capsule.value, aggregate, state.instance?.model?.budsRes ?: R.drawable.pod_buds)
+                CameraCapsule(capsule.value, aggregate, state.instance?.model?.budsRes ?: R.drawable.airpods_pro_2_buds)
+                if (inlineDemo) {
+                    Box(Modifier.size(12.dp).background(Color(0xff080b10), CircleShape)
+                        .border(.6.dp, Color(0xff202732), CircleShape))
+                }
             }
         }
-        if (phase == Phase.Expanded || expansion.value > 0f) {
-            val blurRadius = with(density) { 7.dp.toPx() }
-            val allowBlur = !startExpanded && rememberBlurAllowed()
+        if (phase == Phase.Expanded || progress > 0f) {
+            val allowBlur = !inlineDemo && !startExpanded && rememberBlurAllowed()
             Box(Modifier.align(Alignment.TopCenter).padding(top = top + 8.dp)
                 .widthIn(max = 452.dp).fillMaxWidth().padding(horizontal = 16.dp)
                 // Keep the gesture surface stationary while the card moves under the finger.
                 .draggable(
                     state = drag,
                     orientation = Orientation.Vertical,
-                    enabled = phase == Phase.Expanded,
+                    enabled = phase == Phase.Expanded && expansion.value >= .99f,
                     startDragImmediately = rebound?.isActive == true,
                     onDragStarted = { rebound?.cancel() },
                     onDragStopped = { velocity ->
                         if (phase == Phase.Expanded) {
                             if (shouldCollapse(offset / density.density, velocity / density.density)) {
+                                releaseVelocity = velocity
                                 close()
                             } else if (offset != 0f) {
                                 rebound = scope.launch {
                                     animate(offset, 0f, velocity, ReturnSpring) { value, _ ->
-                                        offset = value.coerceIn(-range, range * .05f)
+                                        offset = value.coerceIn(-range, 0f)
                                     }
                                     rebound = null
                                 }
@@ -201,18 +243,13 @@ internal fun NotchPreview(
                     }
                 )
                 .graphicsLayer {
-                    val entry = expansion.value
-                    val pull = (-offset / range).coerceIn(0f, 1f)
-                    val blur = blurRadius * (1f - entry)
-                    transformOrigin = TransformOrigin(.5f, .12f)
-                    translationY = offset * (1f - .45f * pull) - range * .15f * (1f - entry)
-                    alpha = entry * (1f - .55f * pull)
-                    scaleX = (.74f + entry * .26f) * (1f - .19f * pull)
-                    scaleY = scaleX
-                    if (blur > .2f && allowBlur) renderEffect = BlurEffect(blur, blur, TileMode.Decal)
+                    translationY = if (startExpanded) -(top / 2 + 20.dp).toPx() * (1f - progress)
+                        else 1.5.dp.toPx() * (1f - progress)
+                    alpha = reveal(progress, 0f, if (startExpanded) .23f else .12f)
                 }) {
                 AlertCard(state, selected, pending, failed, haze, allowBlur,
-                    entranceDelayMillis = if (startExpanded) 0 else PillExpansionDelay,
+                    progress = progress,
+                    interactive = phase == Phase.Expanded && progress > .95f,
                     choose = { mode ->
                         failed = false
                         if (mode != selected) pending = mode
@@ -236,8 +273,39 @@ private fun CameraCapsule(amount: Float, level: Int?, art: Int) {
             if (blur > .2f) renderEffect = BlurEffect(blur,blur,TileMode.Decal)
         }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Image(ImageBitmap.imageResource(art),null,Modifier.size(16.dp))
-            Text(level?.let { "$it%" } ?: "—", color = Color.White, fontSize = 10.sp,
-                fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.widthIn(max = 32.dp))
+            BatteryLabel(level, Modifier.width(32.dp), FontWeight.Medium)
+        }
+    }
+}
+
+// The phase is shared by both buds. Coordinates are in dp within the 44 dp header slot.
+internal fun notchBudOffset(phase: Float, side: Int): Offset = Offset(
+    x = side * 9f + .64f * kotlin.math.sin(phase - side * .28f + .48f),
+    y = 1.37f - 1.14f * kotlin.math.sin(phase - side * .58f),
+)
+
+@Composable
+private fun FloatingBuds(leftRes: Int, rightRes: Int) {
+    val transition = rememberInfiniteTransition(label = "Notch earbuds")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2 * kotlin.math.PI).toFloat(),
+        animationSpec = infiniteRepeatable(tween(10_000, easing = LinearEasing)),
+        label = "Drift phase",
+    )
+    Box(Modifier.size(44.dp).clipToBounds(), contentAlignment = Alignment.Center) {
+        // Swap the artwork so the tips face each other.
+        for (side in listOf(-1, 1)) {
+            Image(
+                bitmap = ImageBitmap.imageResource(if (side < 0) rightRes else leftRes),
+                contentDescription = null,
+                modifier = Modifier.size(16.7.dp, 23.25.dp).graphicsLayer {
+                    val position = notchBudOffset(phase, side)
+                    translationX = position.x * density
+                    translationY = position.y * density
+                    rotationZ = side * 2f
+                },
+            )
         }
     }
 }
@@ -250,10 +318,11 @@ private fun AlertCard(
     failed: Boolean,
     haze: HazeState,
     allowBlur: Boolean,
-    entranceDelayMillis: Int,
+    progress: Float,
+    interactive: Boolean,
     choose: (NoiseControlMode) -> Unit,
 ) {
-    val shape = RoundedCornerShape(31.dp)
+    val shape = AlertShape(progress)
     val backdrop = if (!allowBlur) Modifier.background(Color(0xff101113)) else Modifier.hazeEffect(state = haze) {
         backgroundColor = Color.Black
         tints = listOf(HazeTint(Color.Black.copy(.61f)))
@@ -276,10 +345,11 @@ private fun AlertCard(
     Column(Modifier.clip(shape).then(backdrop).background(fill).border(.8.dp,edge,shape)
         .pointerInput(Unit) { detectTapGestures { } }
         .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 9.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Image(ImageBitmap.imageResource(state.instance?.model?.budsRes ?: R.drawable.pod_buds),
-                null,Modifier.size(44.dp).clip(RoundedCornerShape(11.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xff475668),Color(0xff161d27)))).padding(4.dp))
+        Row(Modifier.fillMaxWidth().graphicsLayer { alpha = reveal(progress, .14f, .58f) }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            FloatingBuds(
+                leftRes = state.instance?.model?.leftBudsRes ?: R.drawable.airpods_pro_2_left,
+                rightRes = state.instance?.model?.rightBudsRes ?: R.drawable.airpods_pro_2_right,
+            )
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(state.deviceName.ifBlank { "AirPods" }, color = Color.White, fontSize = 16.sp,
@@ -290,7 +360,7 @@ private fun AlertCard(
                     })
             }
         }
-        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp),horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().graphicsLayer { alpha = reveal(progress, .4f, .78f) }.padding(vertical = 6.dp),horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(BatteryComponent.LEFT to R.string.left, BatteryComponent.RIGHT to R.string.right,
                 BatteryComponent.CASE to R.string.case_alt).forEach { (id, label) ->
                 val level = state.level(id)
@@ -300,19 +370,18 @@ private fun AlertCard(
                     Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(name,Modifier.weight(1f), color = secondary, fontSize = 10.sp,
                             lineHeight = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(if (level == null) "—" else value, color = Color.White,
-                            fontSize = 10.sp, lineHeight = 14.sp, maxLines = 1)
+                        BatteryLabel(level)
                     }
                     Spacer(Modifier.height(3.dp))
-                    BatteryBeam(level, entranceDelayMillis)
+                    BatteryBeam(level)
                 }
             }
         }
         if (Capability.LISTENING_MODE in state.capabilities) {
-            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Row(Modifier.fillMaxWidth().graphicsLayer { alpha = reveal(progress, .62f, 1f) }.selectableGroup(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 order.filter { it != NoiseControlMode.OFF || state.offListeningMode }.forEach { mode ->
                     ModeControl(mode, connectedControls && mode == selected, mode == pending,
-                        connectedControls && pending == null) { choose(mode) }
+                        connectedControls && pending == null, interactive) { choose(mode) }
                 }
             }
         }
@@ -320,32 +389,51 @@ private fun AlertCard(
 }
 
 @Composable
-private fun BatteryBeam(level: Int?, entranceDelayMillis: Int) {
+private fun BatteryLabel(level: Int?, modifier: Modifier = Modifier, weight: FontWeight = FontWeight.Normal) {
+    Crossfade(level, modifier, tween(160), label = "Battery reading") { reading ->
+        Text(reading?.let { "$it%" } ?: "—", color = Color.White, fontSize = 10.sp,
+            lineHeight = 14.sp, fontWeight = weight, maxLines = 1,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(32.dp))
+    }
+}
+
+@Composable
+private fun BatteryBeam(level: Int?) {
     val amount = remember { Animatable(0f) }
     val light = remember { Animatable(0f) }
     var entering by remember { mutableStateOf(true) }
     LaunchedEffect(level) {
         if (level == null || level == 0) {
-            amount.snapTo(0f)
-            light.snapTo(0f)
+            coroutineScope {
+                launch { amount.animateTo(0f, tween(210)) }
+                launch { light.animateTo(0f, tween(160)) }
+            }
             entering = level == null
             return@LaunchedEffect
         }
         val duration = if (entering) 420 else 210
-        if (entering) delay(entranceDelayMillis.toLong())
+        if (entering) {
+            val scale = currentCoroutineContext()[MotionDurationScale]?.scaleFactor ?: 1f
+            delay((130 * scale).toLong())
+        }
         entering = false
-        light.snapTo(1f)
-        amount.animateTo(level / 100f, tween(duration, easing = FastOutSlowInEasing))
+        coroutineScope {
+            launch { light.animateTo(1f, tween(100)) }
+            amount.animateTo(level / 100f, tween(duration, easing = FastOutSlowInEasing))
+        }
         light.animateTo(.58f, tween(300))
     }
 
-    val accent = if (level != null && level <= 15) Color(0xffff8078) else ice
+    val accent by animateColorAsState(
+        if (level != null && level <= 15) Color(0xffff8078) else ice,
+        tween(180), label = "Battery color"
+    )
     Canvas(Modifier.fillMaxWidth().height(3.dp)) {
         val radius = size.height / 2
         val edge = Offset(radius, radius)
         val end = Offset(radius + (size.width - size.height) * amount.value, radius)
         drawLine(Color.White.copy(.17f), edge, Offset(size.width - radius, radius), size.height, StrokeCap.Round)
-        if (level == null || level == 0 || end.x <= edge.x) return@Canvas
+        if (end.x <= edge.x) return@Canvas
 
         val strength = light.value
         drawTrail(end, accent, strength)
@@ -381,11 +469,11 @@ private fun DrawScope.drawTrail(end: Offset, accent: Color, strength: Float) {
 }
 
 @Composable
-private fun ModeControl(mode: NoiseControlMode, selected: Boolean, pending: Boolean, enabled: Boolean, click: () -> Unit) {
+private fun ModeControl(mode: NoiseControlMode, selected: Boolean, pending: Boolean, enabled: Boolean, interactive: Boolean, click: () -> Unit) {
     val progress by animateFloatAsState(if (selected) 1f else 0f,tween(160))
     val label = stringResource(mode.title())
     Box(Modifier.size(48.dp).clip(CircleShape).semantics { contentDescription = label }
-        .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = click),
+        .selectable(selected, enabled = enabled && interactive, role = Role.RadioButton, onClick = click),
         contentAlignment = Alignment.Center) {
         Box(Modifier.size(42.dp).background(
             Brush.verticalGradient(listOf(Color.White.copy(.17f * progress),ice.copy(.34f * progress))),

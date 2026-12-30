@@ -68,7 +68,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -214,7 +213,7 @@ fun StyledScaffold(
                     ) {
                         StyledIconButton(
                             onClick = onNavigateBack,
-                            icon = "‹",
+                            icon = "􀯶",
                             backdrop = backdrop
                         )
                     }
@@ -260,7 +259,7 @@ fun StyledScaffold(
                                             fontSize = 20.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = if (isDarkTheme) Color.White else Color.Black,
-                                            fontFamily = FontFamily.SansSerif
+                                            fontFamily = FontFamily(Font(R.font.sf_pro))
                                         ),
                                         modifier = Modifier.fillMaxWidth(),
                                         textAlign = TextAlign.Center

@@ -18,7 +18,6 @@
 
 package app.onepods.companion.presentation.components
 
-
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -191,17 +190,17 @@ private fun StyledListItemContent(
                             )
 
                             Text(
-                                text = "×",
+                                text = "􀆅",
                                 style = TextStyle(
                                     fontSize = 20.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = FontFamily(Font(R.font.sf_pro)),
                                     color = MaterialTheme.colorScheme.primary.copy(alpha = floatAnimateState),
                                 ),
                                 modifier = Modifier.padding(end = 4.dp)
                             )
                         } else {
                             Text(
-                                text = "›",
+                                text = "􀯻",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface.copy(0.6f),
                                 modifier = Modifier

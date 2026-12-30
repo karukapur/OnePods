@@ -19,24 +19,30 @@
 package app.onepods.companion.presentation.screens
 
 import app.onepods.companion.presentation.components.rememberCallToggle
+import app.onepods.companion.presentation.screens.onboarding.openAlertSettings
 import android.content.Intent
-import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import android.content.pm.PackageManager
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -44,17 +50,33 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import app.onepods.companion.BuildConfig
 import app.onepods.companion.R
 import app.onepods.companion.presentation.components.AppInfoCard
 import app.onepods.companion.presentation.components.DeviceInfoCard
+import app.onepods.companion.presentation.components.StyledBottomSheet
+import app.onepods.companion.presentation.components.StyledIconButton
+import app.onepods.companion.presentation.components.StyledInputField
 import app.onepods.companion.presentation.components.StyledList
 import app.onepods.companion.presentation.components.StyledListItem
 import app.onepods.companion.presentation.components.StyledSlider
@@ -80,6 +102,12 @@ fun AppSettingsScreen(
 
     val backdrop = rememberLayerBackdrop()
 
+    val contactBottomSheet = remember { mutableStateOf(false) }
+    val subjectState = remember { TextFieldState() }
+    val descriptionState = remember { TextFieldState() }
+    val subjectFocusRequester = remember { FocusRequester() }
+    val descriptionFocusRequester = remember { FocusRequester() }
+
     val m3eEnabled = LocalDesignSystem.current == DesignSystem.Material
     val topPadding = if (m3eEnabled) app.onepods.companion.presentation.components.LocalGlassInset.current + 12.dp else WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 84.dp
     val bottomPadding = if (m3eEnabled) 0.dp else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 12.dp
@@ -94,15 +122,16 @@ fun AppSettingsScreen(
     ) {
         Spacer(modifier = Modifier.height(topPadding))
 
-        if (state.connectionSuccessful) {
-            StyledList(title = stringResource(R.string.popup_animations)) {
+        StyledList(title = stringResource(R.string.popup_animations)) {
+            OngoingNotificationItem()
+            if (state.connectionSuccessful || Build.VERSION.SDK_INT >= 36) {
                 StyledToggle(
                     label = stringResource(R.string.show_island_popup),
                     description = stringResource(R.string.show_island_popup_description),
                     checked = state.showIslandPopup,
                     onCheckedChange = viewModel::setShowIslandPopup,
                 )
-                StyledListItem(
+                if (state.connectionSuccessful) StyledListItem(
                     name = stringResource(R.string.preview_notch_alert),
                     description = stringResource(R.string.preview_notch_detail),
                     orientation = app.onepods.companion.presentation.components.ListItemOrientation.Vertical,
@@ -112,19 +141,16 @@ fun AppSettingsScreen(
                     val activity = LocalActivity.current
                     if (Build.VERSION.SDK_INT >= 36) {
                         StyledListItem(name = stringResource(R.string.live_alert_preferences), onClick = {
-                            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
-                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                            if (intent.resolveActivity(context.packageManager) == null) {
-                                intent.action = Settings.ACTION_APP_NOTIFICATION_SETTINGS
-                            }
-                            context.startActivity(intent)
+                            context.openAlertSettings(promotion = true)
                         })
                     }
-                    StyledListItem(name = stringResource(R.string.preview_system_alert), onClick = {
+                    if (state.connectionSuccessful) StyledListItem(name = stringResource(R.string.preview_system_alert), onClick = {
                         activity?.moveTaskToBack(true)
                         app.onepods.companion.services.ServiceManager.getService()?.showConnectionAlert()
                     })
                 }
+            }
+            if (state.connectionSuccessful) {
                 StyledToggle(
                     label = stringResource(R.string.show_bottom_sheet_popup),
                     description = stringResource(R.string.show_bottom_sheet_popup_description),
@@ -132,6 +158,8 @@ fun AppSettingsScreen(
                     onCheckedChange = viewModel::setShowBottomSheetPopup,
                 )
             }
+        }
+        if (state.connectionSuccessful) {
             Spacer(modifier = Modifier.height(8.dp))
             StyledToggle(
                 title = stringResource(R.string.widget),
@@ -286,11 +314,17 @@ fun AppSettingsScreen(
 
         StyledList(title = stringResource(R.string.contact)) {
             StyledListItem(
+                name = stringResource(R.string.share_issue),
+                onClick = { contactBottomSheet.value = true },
+            )
+
+            StyledListItem(
                 name = stringResource(R.string.github_issues),
                 onClick = {
-                    val url = "https://github.com/karukapur/OnePods/issues"
-                    context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-                }
+                    val url = "https://github.com/karukapur/OnePods/issues/new?template=bug.md"
+                    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+                    context.startActivity(intent)
+                },
             )
         }
 
@@ -308,5 +342,96 @@ fun AppSettingsScreen(
 
         Spacer(modifier = Modifier.height(bottomPadding))
 
+    }
+
+    StyledBottomSheet(
+        visible = contactBottomSheet.value,
+        onDismiss = { contactBottomSheet.value = false },
+        backdrop = backdrop
+    ) { innerBackdrop, progress ->
+        val animatedPadding = lerp(16.dp, 2.dp, progress)
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = animatedPadding)
+                .padding(bottom = 16.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                StyledIconButton(
+                    icon = "\uDBC0\uDD84",
+                    backdrop = innerBackdrop,
+                    onClick = { contactBottomSheet.value = false }
+                )
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.describe_your_issue),
+                    style = TextStyle(
+                        fontSize = 18.sp,
+                        fontFamily = FontFamily(Font(R.font.sf_pro)),
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        color = if (isSystemInDarkTheme()) Color.White else Color.Black
+                    )
+                )
+                StyledIconButton(
+                    icon = "\uDBC0\uDE1F",
+                    backdrop = innerBackdrop,
+                    surfaceColor = if (isSystemInDarkTheme()) Color(0xFF0091FF) else Color(0xFF0088FF),
+                    iconTint = if (subjectState.text.isNotEmpty() && descriptionState.text.isNotEmpty()) Color.White else Color.Gray,
+                    enabled = subjectState.text.isNotEmpty() && descriptionState.text.isNotEmpty(),
+                    onClick = {
+                        contactBottomSheet.value = false
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "OnePods: ${subjectState.text}")
+                            putExtra(
+                                Intent.EXTRA_TEXT,
+                                "${descriptionState.text}" +
+                                    "\n\n----------" +
+                                    "\nPhone details:" +
+                                    "\nMANUFACTURER: ${Build.MANUFACTURER}" +
+                                    "\nMODEL: ${Build.MODEL} (${Build.PRODUCT})" +
+                                    "\nDISPLAY_VERSION: ${Build.DISPLAY}" +
+                                    "\nID: ${Build.ID} (SDK ${Build.VERSION.SDK_INT})" +
+                                    "\nXposed enabled/active: ${XposedState.isAvailable}/${XposedState.bluetoothScopeEnabled}" +
+                                    "\n\nApp details:" +
+                                    "\nVERSION: ${BuildConfig.VERSION_NAME}" +
+                                    "\nVERSION_CODE: ${BuildConfig.VERSION_CODE}" +
+                                    "\nBUILD_TYPE: ${BuildConfig.BUILD_TYPE}"
+                            )
+                        }
+                        context.startActivity(Intent.createChooser(intent, null))
+                        subjectState.clearText()
+                        descriptionState.clearText()
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            StyledInputField(
+                inputState = subjectState,
+                focusRequester = subjectFocusRequester,
+                placeholder = stringResource(R.string.subject),
+                forceApple = true
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            StyledInputField(
+                inputState = descriptionState,
+                focusRequester = descriptionFocusRequester,
+                placeholder = stringResource(R.string.describe_your_issue),
+                singleLine = false,
+                forceApple = true
+            )
+        }
     }
 }
