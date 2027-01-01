@@ -12,6 +12,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
@@ -75,6 +77,7 @@ internal fun NotchPreview(
     haze: HazeState,
     request: suspend (NoiseControlMode) -> Boolean,
     dismiss: () -> Unit,
+    openDashboard: (() -> Unit)? = null,
     startExpanded: Boolean = false,
     awaitWindowEntry: suspend () -> Unit = {},
     inlineDemo: Boolean = false,
@@ -258,6 +261,7 @@ internal fun NotchPreview(
                 AlertCard(state, selected, pending, failed, haze, allowBlur,
                     progress = progress,
                     interactive = phase == Phase.Expanded && progress > .95f,
+                    openDashboard = openDashboard,
                     choose = { mode ->
                         failed = false
                         if (mode != selected) pending = mode
@@ -328,6 +332,7 @@ private fun AlertCard(
     allowBlur: Boolean,
     progress: Float,
     interactive: Boolean,
+    openDashboard: (() -> Unit)?,
     choose: (NoiseControlMode) -> Unit,
 ) {
     val shape = AlertShape(progress)
@@ -353,7 +358,21 @@ private fun AlertCard(
     Column(Modifier.clip(shape).then(backdrop).background(fill).border(.8.dp,edge,shape)
         .pointerInput(Unit) { detectTapGestures { } }
         .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 9.dp)) {
-        Row(Modifier.fillMaxWidth().graphicsLayer { alpha = reveal(progress, .14f, .58f) }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        val headerAction = if (openDashboard == null) Modifier else Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(
+                enabled = interactive,
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.notch_dashboard),
+                interactionSource = null,
+                indication = ripple(color = Color.White),
+                onClick = openDashboard,
+            )
+        Row(
+            Modifier.fillMaxWidth().graphicsLayer { alpha = reveal(progress, .14f, .58f) }
+                .then(headerAction).heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             FloatingBuds(
                 leftRes = state.instance?.model?.leftBudsRes ?: R.drawable.airpods_pro_2_left,
                 rightRes = state.instance?.model?.rightBudsRes ?: R.drawable.airpods_pro_2_right,
@@ -366,6 +385,11 @@ private fun AlertCard(
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics {
                         liveRegion = LiveRegionMode.Polite
                     })
+            }
+            if (openDashboard != null) {
+                Spacer(Modifier.width(8.dp))
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+                    tint = secondary, modifier = Modifier.size(20.dp))
             }
         }
         Row(Modifier.fillMaxWidth().graphicsLayer { alpha = reveal(progress, .4f, .78f) }.padding(vertical = 6.dp),horizontalArrangement = Arrangement.spacedBy(10.dp)) {

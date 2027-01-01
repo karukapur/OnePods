@@ -1,7 +1,10 @@
 package app.onepods.companion.presentation.navigation
 import androidx.compose.ui.unit.dp
 
+import android.content.Intent
 import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +20,7 @@ import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -24,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.core.util.Consumer
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import app.onepods.companion.R
 import app.onepods.companion.presentation.MaterialIcons
@@ -32,6 +37,8 @@ import app.onepods.companion.presentation.components.StyledScaffold
 import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.LocalDesignSystem
 import app.onepods.companion.presentation.viewmodel.AirPodsViewModel
+
+internal const val ACTION_OPEN_DASHBOARD = "app.onepods.companion.OPEN_DASHBOARD"
 
 @Composable
 fun NavigationRoot(
@@ -52,6 +59,21 @@ fun NavigationRoot(
     }
 
     var preview by remember { mutableStateOf(false) }
+    fun openDashboard() {
+        preview = false
+        val dashboard = backStack.indexOf(Screen.AirPodsSettings)
+        if (dashboard >= 0) backStack.removeRange(dashboard + 1, backStack.size)
+    }
+
+    // A cold launch already starts on the dashboard. A warm launch may be in a submenu.
+    val activity = LocalActivity.current as? ComponentActivity
+    DisposableEffect(activity) {
+        val listener = Consumer<Intent> { intent ->
+            if (intent.action == ACTION_OPEN_DASHBOARD) openDashboard()
+        }
+        activity?.addOnNewIntentListener(listener)
+        onDispose { activity?.removeOnNewIntentListener(listener) }
+    }
     val haze = rememberHazeState()
     Box(Modifier.fillMaxSize()) {
         Box(if (preview) Modifier.hazeSource(haze) else Modifier) {
@@ -71,6 +93,7 @@ fun NavigationRoot(
                 haze = haze,
                 request = airPodsViewModel::requestAlertMode,
                 dismiss = { preview = false },
+                openDashboard = ::openDashboard,
             )
         }
     }

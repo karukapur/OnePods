@@ -1,5 +1,6 @@
 package app.onepods.companion
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -8,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import dev.chrisbanes.haze.rememberHazeState
 import app.onepods.companion.data.ControlCommandRepository
+import app.onepods.companion.presentation.navigation.ACTION_OPEN_DASHBOARD
 import app.onepods.companion.presentation.overlays.NotchPreview
 import app.onepods.companion.presentation.theme.OnePodsTheme
 import app.onepods.companion.presentation.viewmodel.AirPodsViewModel
@@ -43,6 +45,13 @@ class NotchActivity : ComponentActivity() {
                     haze = rememberHazeState(),
                     request = model::requestAlertMode,
                     dismiss = ::finish,
+                    openDashboard = {
+                        startActivity(Intent(this, MainActivity::class.java).apply {
+                            action = ACTION_OPEN_DASHBOARD
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        })
+                        finish()
+                    },
                     startExpanded = true,
                     awaitWindowEntry = { entered.await() },
                     onPresented = service::dismissConnectionAlert,

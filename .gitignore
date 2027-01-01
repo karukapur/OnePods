@@ -22,4 +22,5 @@ __pycache__/
 .venv/
 release/
 artifacts/
+/marketing/
 /AGENTS.md
