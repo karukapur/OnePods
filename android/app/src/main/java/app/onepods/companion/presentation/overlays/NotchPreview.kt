@@ -76,6 +76,7 @@ internal fun NotchPreview(
     request: suspend (NoiseControlMode) -> Boolean,
     dismiss: () -> Unit,
     startExpanded: Boolean = false,
+    awaitWindowEntry: suspend () -> Unit = {},
     inlineDemo: Boolean = false,
     onPresented: () -> Unit = {},
     restorePill: () -> Unit = {},
@@ -129,13 +130,20 @@ internal fun NotchPreview(
                 close()
             }
             Phase.Expanded -> coroutineScope {
+                // System UI crops the new window from the bottom on a Live Alert tap.
+                // Overlap the tail of that transition, after the initial tight crop.
+                if (startExpanded && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                    withFrameNanos { }
+                    withTimeoutOrNull(220L) { awaitWindowEntry() }
+                }
                 if (startExpanded) launch {
                     // Let a visible card frame draw before cancelling the system notification.
                     snapshotFlow { progress }.first { it >= .12f }
                     withFrameNanos { }
                     latestPresented()
                 }
-                expansion.animateTo(1f, tween(ExpandMillis, easing = FastOutSlowInEasing))
+                val duration = if (startExpanded) 270 else ExpandMillis
+                expansion.animateTo(1f, tween(duration, easing = FastOutSlowInEasing))
             }
             Phase.Leaving -> {
                 val start = progress

@@ -47,4 +47,4 @@ The debug APK is in `app/build/outputs/apk/debug/`. See [contributing and releas
 
 ## License and origins
 
-OnePods is a modified version of LibrePods, updated 30 December 2026. The project is free software under [GPLv3 or later](LICENSE), without warranty. [Source credits and changes](NOTICE.md).
+OnePods is a modified version of LibrePods, updated 1 January 2027. The project is free software under [GPLv3 or later](LICENSE), without warranty. [Source credits and changes](NOTICE.md).

@@ -164,8 +164,8 @@ fun HearingAidAdjustmentsScreen(viewModel: AirPodsViewModel) {
             onValueChange = {
                 amplificationSliderValue.floatValue = it
             },
-            startIcon = "􀊥",
-            endIcon = "􀊩",
+            startIcon = "−",
+            endIcon = "+",
             independent = true,
         )
 

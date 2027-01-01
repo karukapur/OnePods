@@ -20,6 +20,14 @@ package app.onepods.companion.presentation.screens
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -77,13 +85,33 @@ fun OpenSourceLicensesScreen() {
                 .bufferedReader()
                 .use { it.readText() }
         }
-        androidx.compose.material3.Text(
-            "OnePods • Modified 30 December 2026\nBased on LibrePods © 2025 LibrePods contributors. GPLv3 or later. Distributed without warranty."
+        Text(
+            "OnePods © 2026–2027 OnePods contributors. Modified 1 January 2027.\n" +
+                "Based on LibrePods © 2025 LibrePods contributors. You may modify and " +
+                "redistribute this app under GPLv3 or later. Distributed without warranty.",
+            style = MaterialTheme.typography.bodySmall
         )
-        androidx.compose.material3.TextButton(onClick = {
-            context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
-                android.net.Uri.parse("https://github.com/karukapur/OnePods/blob/main/NOTICE.md")))
-        }) { androidx.compose.material3.Text("Source and licenses") }
+        var showTerms by remember { mutableStateOf(false) }
+        TextButton(onClick = { showTerms = true }) { Text("License, notices and source") }
+        if (showTerms) {
+            val terms = remember {
+                listOf("NOTICE.md", "LICENSE", "Inter-OFL.txt").joinToString("\n\n") { file ->
+                    context.assets.open("licenses/$file").bufferedReader().use { it.readText() }
+                }
+            }
+            AlertDialog(
+                onDismissRequest = { showTerms = false },
+                title = { Text("OnePods licenses") },
+                text = { Text(terms, Modifier.verticalScroll(rememberScrollState())) },
+                dismissButton = {
+                    TextButton(onClick = {
+                        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://github.com/karukapur/OnePods/releases")))
+                    }) { Text("Release source") }
+                },
+                confirmButton = { TextButton(onClick = { showTerms = false }) { Text("Close") } }
+            )
+        }
         LibrariesContainer(
             libraries = libraries,
             modifier = Modifier

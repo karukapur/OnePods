@@ -26,4 +26,6 @@ jobs:
             "platforms;android-37.0" "build-tools;36.0.0" \
             "ndk;28.0.13004108" "cmake;3.22.1"
       - name: Build and check without signing credentials
-        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug assembleRelease
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug assembleRelease bundleRelease releaseSource
+      - name: Check release notices and source archive
+        run: python3 ../tools/check_release.py

@@ -54,14 +54,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.onepods.companion.presentation.theme.onePodsFamily
 import kotlinx.coroutines.Job
 import app.onepods.companion.R
 import app.onepods.companion.bluetooth.ATTHandles
@@ -261,10 +260,10 @@ fun UpdateHearingTestScreen(
                             Log.d(TAG, "Left EQ updated at index $index to $parsed")
                         }
                     },
-//                        label = { Text("Value", fontSize = 14.sp, fontFamily = FontFamily(Font(R.font.sf_pro))) },
+//                        label = { Text("Value", fontSize = 14.sp, fontFamily = onePodsFamily) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     textStyle = TextStyle(
-                        fontFamily = FontFamily(Font(R.font.sf_pro)),
+                        fontFamily = onePodsFamily,
                         fontSize = 14.sp
                     ),
                     modifier = Modifier.weight(1f)
@@ -280,10 +279,10 @@ fun UpdateHearingTestScreen(
                             Log.d(TAG, "Right EQ updated at index $index to $parsed")
                         }
                     },
-//                        label = { Text("Value", fontSize = 14.sp, fontFamily = FontFamily(Font(R.font.sf_pro))) },
+//                        label = { Text("Value", fontSize = 14.sp, fontFamily = onePodsFamily) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     textStyle = TextStyle(
-                        fontFamily = FontFamily(Font(R.font.sf_pro)),
+                        fontFamily = onePodsFamily,
                         fontSize = 14.sp
                     ),
                     modifier = Modifier.weight(1f)

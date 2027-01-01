@@ -40,8 +40,8 @@ fun AboutCard(
     val serialNumbers = when (LocalDesignSystem.current) {
         DesignSystem.Apple -> listOf(
             serialNumbers[0],
-            "􀀛 ${serialNumbers[1]}",
-            "􀀧 ${serialNumbers[2]}"
+            "L ${serialNumbers[1]}",
+            "R ${serialNumbers[2]}"
         )
 
         DesignSystem.Material -> listOf(

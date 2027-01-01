@@ -22,6 +22,7 @@
 
 package app.onepods.companion.presentation.screens
 
+import app.onepods.companion.BuildConfig
 import app.onepods.companion.presentation.components.rememberCallToggle
 import android.graphics.Paint
 import androidx.compose.animation.AnimatedContent
@@ -72,12 +73,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.onepods.companion.presentation.theme.onePodsFamily
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
@@ -149,21 +149,20 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
                 header = true
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                "Velocity",
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = textColor.copy(alpha = 0.6f),
-                    fontFamily = FontFamily(Font(R.font.sf_pro))
-                ),
-                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp, top = 8.dp)
-            )
-            Plot()
-
+            if (BuildConfig.DEBUG) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    "Velocity",
+                    style = TextStyle(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = textColor.copy(alpha = 0.6f),
+                        fontFamily = onePodsFamily
+                    ),
+                    modifier = Modifier.padding(start = 16.dp, bottom = 8.dp, top = 8.dp)
+                )
+                Plot()
+            }
             Spacer(modifier = Modifier.height(16.dp))
 
             LaunchedEffect(gestureText) {
@@ -196,7 +195,7 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
-                    fontFamily = FontFamily(Font(R.font.sf_pro)),
+                    fontFamily = onePodsFamily,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 ),
             )
@@ -228,7 +227,7 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
                         style = TextStyle(
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Medium,
-                            fontFamily = FontFamily(Font(R.font.sf_pro)),
+                            fontFamily = onePodsFamily,
                             textAlign = TextAlign.Center
                         ),
                         color = MaterialTheme.colorScheme.onBackground
@@ -239,7 +238,7 @@ fun HeadTrackingScreen(viewModel: AirPodsViewModel) {
                         style = TextStyle(
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Medium,
-                            fontFamily = FontFamily(Font(R.font.sf_pro)),
+                            fontFamily = onePodsFamily,
                             color = textColor,
                             textAlign = TextAlign.Center
                         ),

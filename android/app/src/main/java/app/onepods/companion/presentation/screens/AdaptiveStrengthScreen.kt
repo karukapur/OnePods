@@ -91,8 +91,8 @@ fun AdaptiveStrengthScreen(viewModel: AirPodsViewModel) {
             },
             valueRange = 0f..100f,
             snapPoints = listOf(0f, 50f, 100f),
-            startIcon = "􀊥",
-            endIcon = "􀊩",
+            startIcon = "−",
+            endIcon = "+",
             independent = true,
             description = stringResource(R.string.adaptive_audio_description),
         )

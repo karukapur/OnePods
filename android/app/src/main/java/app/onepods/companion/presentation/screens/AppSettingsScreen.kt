@@ -18,6 +18,9 @@
 
 package app.onepods.companion.presentation.screens
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Close
 import app.onepods.companion.presentation.components.rememberCallToggle
 import app.onepods.companion.presentation.screens.onboarding.openAlertSettings
 import android.content.Intent
@@ -59,8 +62,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,7 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.onepods.companion.presentation.theme.onePodsFamily
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import app.onepods.companion.BuildConfig
@@ -131,7 +133,7 @@ fun AppSettingsScreen(
                     checked = state.showIslandPopup,
                     onCheckedChange = viewModel::setShowIslandPopup,
                 )
-                if (state.connectionSuccessful) StyledListItem(
+                if (BuildConfig.DEBUG && state.connectionSuccessful) StyledListItem(
                     name = stringResource(R.string.preview_notch_alert),
                     description = stringResource(R.string.preview_notch_detail),
                     orientation = app.onepods.companion.presentation.components.ListItemOrientation.Vertical,
@@ -144,7 +146,7 @@ fun AppSettingsScreen(
                             context.openAlertSettings(promotion = true)
                         })
                     }
-                    if (state.connectionSuccessful) StyledListItem(name = stringResource(R.string.preview_system_alert), onClick = {
+                    if (BuildConfig.DEBUG && state.connectionSuccessful) StyledListItem(name = stringResource(R.string.preview_system_alert), onClick = {
                         activity?.moveTaskToBack(true)
                         app.onepods.companion.services.ServiceManager.getService()?.showConnectionAlert()
                     })
@@ -261,14 +263,16 @@ fun AppSettingsScreen(
                 )
             }
 
-            StyledToggle(
-                title = stringResource(R.string.advanced_options),
-                label = stringResource(R.string.use_alternate_head_tracking_packets),
-                description = stringResource(R.string.use_alternate_head_tracking_packets_description),
-                checked = state.useAlternateHeadTrackingPackets,
-                onCheckedChange = viewModel::setUseAlternateHeadTrackingPackets,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+            if (BuildConfig.DEBUG) {
+                StyledToggle(
+                    title = stringResource(R.string.advanced_options),
+                    label = stringResource(R.string.use_alternate_head_tracking_packets),
+                    description = stringResource(R.string.use_alternate_head_tracking_packets_description),
+                    checked = state.useAlternateHeadTrackingPackets,
+                    onCheckedChange = viewModel::setUseAlternateHeadTrackingPackets,
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
         } else {
             Box(
                 modifier = Modifier
@@ -329,8 +333,10 @@ fun AppSettingsScreen(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-        DeviceInfoCard()
-        Spacer(modifier = Modifier.height(16.dp))
+        if (BuildConfig.DEBUG) {
+            DeviceInfoCard()
+            Spacer(modifier = Modifier.height(16.dp))
+        }
         AppInfoCard(navigateToReleaseNotesScreen)
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -365,7 +371,8 @@ fun AppSettingsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 StyledIconButton(
-                    icon = "\uDBC0\uDD84",
+                    icon = Icons.Default.Close,
+                    contentDescription = "Close",
                     backdrop = innerBackdrop,
                     onClick = { contactBottomSheet.value = false }
                 )
@@ -374,14 +381,15 @@ fun AppSettingsScreen(
                     text = stringResource(R.string.describe_your_issue),
                     style = TextStyle(
                         fontSize = 18.sp,
-                        fontFamily = FontFamily(Font(R.font.sf_pro)),
+                        fontFamily = onePodsFamily,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         color = if (isSystemInDarkTheme()) Color.White else Color.Black
                     )
                 )
                 StyledIconButton(
-                    icon = "\uDBC0\uDE1F",
+                    icon = Icons.AutoMirrored.Default.Send,
+                    contentDescription = "Send",
                     backdrop = innerBackdrop,
                     surfaceColor = if (isSystemInDarkTheme()) Color(0xFF0091FF) else Color(0xFF0088FF),
                     iconTint = if (subjectState.text.isNotEmpty() && descriptionState.text.isNotEmpty()) Color.White else Color.Gray,

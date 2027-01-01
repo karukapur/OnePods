@@ -33,6 +33,31 @@ kotlin {
     }
 }
 
+abstract class LegalAssets : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val notices: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun prepare() {
+        val licenses = outputDir.get().dir("licenses").asFile
+        licenses.mkdirs()
+        notices.forEach { it.copyTo(licenses.resolve(it.name), overwrite = true) }
+    }
+}
+
+val legalAssets = tasks.register<LegalAssets>("prepareLegalAssets") {
+    notices.from(rootProject.file("../LICENSE"), rootProject.file("../NOTICE.md"))
+    outputDir.set(layout.buildDirectory.dir("generated/legalAssets"))
+}
+
+androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(legalAssets, LegalAssets::outputDir)
+}
+
 android {
     signingConfigs {
         if (releaseSigningAvailable) {
@@ -139,7 +164,23 @@ aboutLibraries {
     }
 }
 
+val releaseSource = tasks.register<Zip>("releaseSource") {
+    archiveFileName.set("OnePods-$appVersionName-source.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("outputs/source"))
+    from(rootProject.file("..")) {
+        include("LICENSE", "NOTICE.md", "README.md", "CONTRIBUTING.md", "CHANGELOG.md",
+            "PRIVACY.md", "SECURITY.md", "tools/*.py", "docs/dependencies.json",
+            "android/*.gradle.kts", "android/gradle.properties", "android/version.properties",
+            "android/gradlew*", "android/gradle/**", "android/buildSrc/build.gradle.kts",
+            "android/buildSrc/src/**", "android/app/build.gradle.kts",
+            "android/app/proguard-rules.pro", "android/app/src/**")
+        filesMatching("android/gradlew") { permissions { unix("755") } }
+        exclude("**/.DS_Store", "**/*.keystore", "**/*.jks", "**/*.key", "**/signing.properties", "**/local.properties")
+    }
+}
+
 tasks.register<Copy>("collectReleaseArtifacts") {
+    from(releaseSource)
     dependsOn("assembleRelease", "bundleRelease")
     into(rootProject.file("../artifacts/release"))
     from(layout.buildDirectory.dir("outputs/apk/release")) {

@@ -18,6 +18,7 @@
 
 package app.onepods.companion.presentation.viewmodel
 
+import app.onepods.companion.BuildConfig
 import app.onepods.companion.data.EnableReconnect
 import app.onepods.companion.data.BluetoothStatus
 import app.onepods.companion.data.canReconnect
@@ -734,6 +735,7 @@ class AirPodsViewModel(
     }
 
     fun activateDemoMode() {
+        if (!BuildConfig.DEBUG) return
         reconnectJob?.cancel()
         enableReconnect.onResult(false)
         isDemoMode = true

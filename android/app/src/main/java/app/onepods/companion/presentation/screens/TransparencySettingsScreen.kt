@@ -61,11 +61,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.onepods.companion.presentation.theme.onePodsFamily
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import app.onepods.companion.R
 import app.onepods.companion.data.TransparencySettings
@@ -211,8 +210,8 @@ fun TransparencySettingsScreen(viewModel: AirPodsViewModel) {
                 onValueChange = {
                     amplificationSliderValue.floatValue = it
                 },
-                startIcon = "􀊥",
-                endIcon = "􀊩",
+                startIcon = "−",
+                endIcon = "+",
                 independent = true
             )
 
@@ -266,7 +265,7 @@ fun TransparencySettingsScreen(viewModel: AirPodsViewModel) {
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = textColor.copy(alpha = 0.6f),
-                    fontFamily = FontFamily(Font(R.font.sf_pro))
+                    fontFamily = onePodsFamily
                 ),
                 modifier = Modifier.padding(16.dp, bottom = 4.dp)
             )

@@ -27,6 +27,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,34 +58,36 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import app.onepods.companion.presentation.theme.onePodsFamily
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import dev.chrisbanes.haze.ExperimentalHazeApi
+import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
-import app.onepods.companion.R
 import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.LocalDesignSystem
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalHazeApi::class)
 @Composable
 fun StyledScaffold(
     modifier: Modifier = Modifier,
     visible: Boolean = true,
     floating: Boolean = false,
+    overArtwork: Boolean = false,
     title: String,
     showBackButton: Boolean = false,
     onNavigateBack: () -> Unit = {},
@@ -112,11 +115,26 @@ fun StyledScaffold(
                             expandedHeight = 54.dp,
                             modifier = if (!floating || !glassBlur) Modifier else Modifier.hazeEffect(state = hazeState) {
                                 backgroundColor = canvas
-                                blurRadius = 21.dp
+                                // Diffuse rows as they pass under the title and status bar.
+                                blurRadius = 24.dp
+                                progressive = HazeProgressive.verticalGradient(
+                                    startIntensity = 1f,
+                                    endIntensity = 0f,
+                                )
                                 inputScale = dev.chrisbanes.haze.HazeInputScale.Fixed(.35f)
-                                tints = listOf(HazeTint(canvas.copy(alpha = .8f)))
+                                tints = listOf(HazeTint(canvas.copy(alpha = .28f)))
                                 noiseFactor = .012f
-                            },
+                            }.then(
+                                // White earbud artwork can pass directly under the title.
+                                if (overArtwork && isDarkTheme) Modifier.background(
+                                    Brush.verticalGradient(
+                                        0f to Color.Transparent,
+                                        .52f to canvas.copy(alpha = .52f),
+                                        .82f to canvas.copy(alpha = .52f),
+                                        1f to Color.Transparent,
+                                    )
+                                ) else Modifier
+                            ),
                             navigationIcon = {
                                 if (showBackButton) {
                                     Row {
@@ -213,7 +231,8 @@ fun StyledScaffold(
                     ) {
                         StyledIconButton(
                             onClick = onNavigateBack,
-                            icon = "􀯶",
+                            icon = Icons.AutoMirrored.Default.ArrowBack,
+                            contentDescription = "Back",
                             backdrop = backdrop
                         )
                     }
@@ -259,7 +278,7 @@ fun StyledScaffold(
                                             fontSize = 20.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = if (isDarkTheme) Color.White else Color.Black,
-                                            fontFamily = FontFamily(Font(R.font.sf_pro))
+                                            fontFamily = onePodsFamily
                                         ),
                                         modifier = Modifier.fillMaxWidth(),
                                         textAlign = TextAlign.Center

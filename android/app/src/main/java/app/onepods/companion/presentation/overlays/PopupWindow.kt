@@ -221,7 +221,7 @@ class PopupWindow(
 
         batteryLeftText.text = batteryList.find { it.component == BatteryComponent.LEFT }?.let {
             if (it.status != BatteryStatus.DISCONNECTED) {
-                "\uDBC3\uDC8E    ${it.level}%"
+                "L ${it.level}%"
             } else {
                 ""
             }
@@ -229,7 +229,7 @@ class PopupWindow(
 
         batteryRightText.text = batteryList.find { it.component == BatteryComponent.RIGHT }?.let {
             if (it.status != BatteryStatus.DISCONNECTED) {
-                "\uDBC3\uDC8D    ${it.level}%"
+                "R ${it.level}%"
             } else {
                 ""
             }
@@ -237,7 +237,7 @@ class PopupWindow(
 
         batteryCaseText.text = batteryList.find { it.component == BatteryComponent.CASE }?.let {
             if (it.status != BatteryStatus.DISCONNECTED) {
-                "\uDBC3\uDE6C    ${it.level}%"
+                "${context.getString(R.string.case_alt)} ${it.level}%"
             } else {
                 ""
             }

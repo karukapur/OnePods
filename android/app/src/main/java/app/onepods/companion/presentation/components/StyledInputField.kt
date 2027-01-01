@@ -1,5 +1,9 @@
 package app.onepods.companion.presentation.components
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.updateTransition
@@ -34,14 +38,12 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.onepods.companion.R
 import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.LocalDesignSystem
+import app.onepods.companion.presentation.theme.onePodsFamily
 
 
 @Composable
@@ -122,7 +124,7 @@ fun StyledInputField(
                     textStyle = TextStyle(
                         fontSize = 16.sp,
                         color = textColor,
-                        fontFamily = FontFamily(Font(R.font.sf_pro))
+                        fontFamily = onePodsFamily
                     ),
                     cursorBrush = SolidColor(textColor),
                     decorator = { innerTextField ->
@@ -144,7 +146,7 @@ fun StyledInputField(
                                         style = TextStyle(
                                             fontSize = 16.sp,
                                             fontWeight = FontWeight.Light,
-                                            fontFamily = FontFamily(Font(R.font.sf_pro)),
+                                            fontFamily = onePodsFamily,
                                             color = textColor.copy(alpha = 0.8f)
                                         ),
                                         modifier = Modifier
@@ -160,15 +162,11 @@ fun StyledInputField(
                                         inputState.clearText()
                                     }
                                 ) {
-                                    Text(
-                                        text = "􀁡",
-                                        style = TextStyle(
-                                            fontSize = 16.sp,
-                                            fontFamily = FontFamily(Font(R.font.sf_pro)),
-                                            color = if (isDarkTheme) Color.White.copy(alpha = 0.6f) else Color.Black.copy(
-                                                alpha = 0.6f
-                                            )
-                                        ),
+                                    Icon(
+                                        Icons.Default.Close,
+                                        contentDescription = "Clear",
+                                        modifier = Modifier.size(16.dp),
+                                        tint = textColor.copy(alpha = 0.6f)
                                     )
                                 }
                             }

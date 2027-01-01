@@ -46,15 +46,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.onepods.companion.R
 import app.onepods.companion.data.BatteryStatus
 import app.onepods.companion.presentation.theme.OnePodsTheme
+import app.onepods.companion.presentation.theme.onePodsFamily
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -175,9 +173,9 @@ fun BatteryIndicator(
             }
 
             Text(
-                text = "\uDBC0\uDEE6", style = TextStyle(
+                text = "\u26A1\uFE0E", style = TextStyle(
                     fontSize = 14.sp,
-                    fontFamily = FontFamily(Font(R.font.sf_pro)),
+                    fontFamily = onePodsFamily,
                     color = batteryFillColor,
                     textAlign = TextAlign.Center
                 ), modifier = Modifier.scale(scaleAnim.value)
@@ -191,7 +189,7 @@ fun BatteryIndicator(
             color = batteryTextColor,
             style = TextStyle(
                 fontSize = 14.sp,
-                fontFamily = FontFamily(Font(R.font.sf_pro)),
+                fontFamily = onePodsFamily,
                 textAlign = TextAlign.Center
             ),
         )
@@ -205,7 +203,7 @@ fun BatteryIndicatorPreview() {
         BatteryIndicator(
             batteryPercentage = 50,
             status = BatteryStatus.OPTIMIZED_CHARGING,
-            prefix = "\uDBC6\uDCE5",
+            prefix = "L",
             previousCharging = false
         )
     }

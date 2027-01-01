@@ -45,6 +45,9 @@
     <string name="head_gestures_details">Nod to answer calls, and shake your head to decline.</string>
     <string name="ear_detection">Automatic Ear Detection</string>
     <string name="troubleshooting">Troubleshooting</string>
+    <string name="advanced_diagnostics">Advanced diagnostics</string>
+    <string name="diagnostics_notice">Collecting logs requires root access and restarts Bluetooth, which can disconnect other devices. Logs may include pairing data. Review them before sharing.</string>
+    <string name="hide_diagnostics">Hide advanced diagnostics</string>
     <string name="collect_logs">Collect Logs</string>
     <string name="saved_logs">Saved Logs</string>
     <string name="no_logs_found">No saved logs found</string>

@@ -35,14 +35,16 @@ fun AppInfoCard(
             onClick = navigateToReleaseNotesScreen
         )
 
-        StyledListItem(
-            name = stringResource(R.string.version_code),
-            description = BuildConfig.VERSION_CODE.toString(),
-        )
+        if (BuildConfig.DEBUG) {
+            StyledListItem(
+                name = stringResource(R.string.version_code),
+                description = BuildConfig.VERSION_CODE.toString(),
+            )
 
-        StyledListItem(
-            name = stringResource(R.string.build_type),
-            description = BuildConfig.BUILD_TYPE,
-        )
+            StyledListItem(
+                name = stringResource(R.string.build_type),
+                description = BuildConfig.BUILD_TYPE,
+            )
+        }
     }
 }

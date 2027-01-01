@@ -81,13 +81,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import app.onepods.companion.presentation.theme.onePodsFamily
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
@@ -95,6 +95,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import app.onepods.companion.BuildConfig
 import app.onepods.companion.R
 import app.onepods.companion.utils.LogCollector
 import java.io.File
@@ -129,7 +130,9 @@ fun TroubleshootingScreen() {
 
     var isCollectingLogs by remember { mutableStateOf(false) }
     var showTroubleshootingSteps by remember { mutableStateOf(false) }
-    var currentStep by remember { mutableIntStateOf(0) }
+    val firstStep = if (BuildConfig.DEBUG) 0 else 1
+    var currentStep by remember { mutableIntStateOf(firstStep) }
+    var diagnosticsExpanded by remember { mutableStateOf(BuildConfig.DEBUG) }
     var logContent by remember { mutableStateOf("") }
     var selectedLogFile by remember { mutableStateOf<File?>(null) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -155,7 +158,8 @@ fun TroubleshootingScreen() {
     var instructionText by remember { mutableStateOf("") }
     val isDarkTheme = isSystemInDarkTheme()
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(diagnosticsExpanded) {
+        if (!diagnosticsExpanded) return@LaunchedEffect
         withContext(Dispatchers.IO) {
             val logsDir = File(context.filesDir, "logs")
             if (logsDir.exists()) {
@@ -193,7 +197,7 @@ fun TroubleshootingScreen() {
 
     LaunchedEffect(currentStep) {
         instructionText = when (currentStep) {
-            0 -> "First, let's ensure Xposed module is properly configured. Tap the button below to check Xposed scope settings."
+            0 -> if (BuildConfig.DEBUG) "First, let's ensure Xposed module is properly configured. Tap the button below to check Xposed scope settings." else ""
             1 -> "Please put your AirPods in the case and close it, so they disconnect completely."
             2 -> "Preparing to collect logs... Please wait."
             3 -> "Now, open the AirPods case and connect your AirPods. Logs are being collected. Connection will be detected automatically, or you can manually stop logging when you're done."
@@ -229,13 +233,28 @@ fun TroubleshootingScreen() {
             Spacer(modifier = Modifier.height(topPadding))
             BackgroundActivitySettings()
 
+            if (!BuildConfig.DEBUG) {
+                Spacer(Modifier.height(16.dp))
+                Button(
+                    onClick = { diagnosticsExpanded = !diagnosticsExpanded },
+                    enabled = !isCollectingLogs,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(if (diagnosticsExpanded) R.string.hide_diagnostics else R.string.advanced_diagnostics))
+                }
+                if (!diagnosticsExpanded) {
+                    Spacer(Modifier.height(bottomPadding))
+                    return@Column
+                }
+            }
+
             Text(
                 text = stringResource(R.string.saved_logs),
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = textColor.copy(alpha = 0.6f),
-                    fontFamily = FontFamily(Font(R.font.sf_pro))
+                    fontFamily = onePodsFamily
                 ),
                 modifier = Modifier.padding(16.dp, bottom = 4.dp, top = 8.dp)
             )
@@ -376,7 +395,7 @@ fun TroubleshootingScreen() {
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Light,
                             color = textColor.copy(alpha = 0.6f),
-                            fontFamily = FontFamily(Font(R.font.sf_pro))
+                            fontFamily = onePodsFamily
                         ),
                         modifier = Modifier.padding(16.dp, bottom = 2.dp, top = 8.dp)
                     )
@@ -408,7 +427,7 @@ fun TroubleshootingScreen() {
                         Spacer(modifier = Modifier.height(16.dp))
 
                         when (currentStep) {
-                            0 -> {
+                            0 -> if (BuildConfig.DEBUG) {
                                 Button(
                                     onClick = {
                                         coroutineScope.launch {
@@ -429,6 +448,10 @@ fun TroubleshootingScreen() {
                             }
 
                             1 -> {
+                                if (!BuildConfig.DEBUG) {
+                                    Text(stringResource(R.string.diagnostics_notice))
+                                    Spacer(Modifier.height(16.dp))
+                                }
                                 Button(
                                     onClick = {
                                         currentStep = 2
@@ -494,7 +517,7 @@ fun TroubleshootingScreen() {
                                                         Toast.LENGTH_SHORT
                                                     ).show()
                                                     isCollectingLogs = false
-                                                    currentStep = 0
+                                                    currentStep = firstStep
                                                 }
                                             }
                                         }
@@ -641,7 +664,7 @@ fun TroubleshootingScreen() {
 
                                 Button(
                                     onClick = {
-                                        currentStep = 0
+                                        currentStep = firstStep
                                         showTroubleshootingSteps = false
                                     },
                                     modifier = Modifier.fillMaxWidth(),
@@ -791,7 +814,7 @@ fun TroubleshootingScreen() {
                             style = TextStyle(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
+                                fontFamily = onePodsFamily
                             ),
                             color = textColor
                         )
@@ -800,7 +823,7 @@ fun TroubleshootingScreen() {
                                 .format(Date(selectedLogFile?.lastModified() ?: 0)),
                             fontSize = 14.sp,
                             color = textColor.copy(alpha = 0.7f),
-                            fontFamily = FontFamily(Font(R.font.sf_pro))
+                            fontFamily = onePodsFamily
                         )
                     }
 

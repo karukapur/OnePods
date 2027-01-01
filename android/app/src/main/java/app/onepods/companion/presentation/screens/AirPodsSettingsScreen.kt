@@ -20,7 +20,7 @@
 
 package app.onepods.companion.presentation.screens
 
-// import app.onepods.companion.utils.RadareOffsetFinder
+import app.onepods.companion.BuildConfig
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import app.onepods.companion.data.BluetoothStatus
@@ -66,8 +66,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -255,10 +253,13 @@ fun AirPodsSettingsScreen(
         }
     }
 
+    val demoLongPress = if (BuildConfig.DEBUG) {
+        Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { activateDemoMode() }) }
+    } else Modifier
     BluetoothDashboard(
         status = if (state.isLocallyConnected) BluetoothStatus.Ready else state.bluetoothStatus,
         modifier = Modifier.padding(top = topPadding, bottom = bottomPadding)
-            .pointerInput(Unit) { detectTapGestures(onLongPress = { activateDemoMode() }) },
+            .then(demoLongPress),
         enableResult = enableResult,
         troubleshoot = navigateToTroubleshooting
     )
@@ -565,8 +566,21 @@ fun AirPodsSettingsScreen(
                 .padding(start = 8.dp, end = 8.dp, bottom = bottomPadding),
             contentAlignment = Alignment.Center
         ) {
-            val tapCount = remember { mutableIntStateOf(0) }
-            val lastTapTime = remember { mutableLongStateOf(0L) }
+            val demoTaps = if (BuildConfig.DEBUG) {
+                Modifier.pointerInput(Unit) {
+                    var tapCount = 0
+                    var lastTapTime = 0L
+                    detectTapGestures(onTap = {
+                        val now = android.os.SystemClock.uptimeMillis()
+                        if (now - lastTapTime > 400) tapCount = 0
+                        lastTapTime = now
+                        if (++tapCount >= 5) {
+                            tapCount = 0
+                            activateDemoMode()
+                        }
+                    })
+                }
+            } else Modifier
 
             val reconnecting = state.reconnecting
             when (LocalDesignSystem.current) {
@@ -576,38 +590,14 @@ fun AirPodsSettingsScreen(
                             .fillMaxSize()
                             .padding(top = topPadding)
                             .verticalScroll(rememberScrollState())
-                            .pointerInput(Unit) {
-                                detectTapGestures(
-                                    onLongPress = {
-                                        activateDemoMode()
-                                    }
-                                )
-                            },
+                            .then(demoLongPress),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Spacer(Modifier.weight(1f))
                         Column(
                             modifier = Modifier
                                 .padding(horizontal = 32.dp)
-                                .pointerInput(Unit) {
-                                    detectTapGestures(
-                                        onTap = {
-                                            val now = System.currentTimeMillis()
-
-                                            if (now - lastTapTime.longValue > 400) {
-                                                tapCount.intValue = 0
-                                            }
-
-                                            tapCount.intValue++
-                                            lastTapTime.longValue = now
-
-                                            if (tapCount.intValue >= 5) {
-                                                tapCount.intValue = 0
-                                                activateDemoMode()
-                                            }
-                                        }
-                                    )
-                                },
+                                .then(demoTaps),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             BatteryShell(Modifier.fillMaxWidth().clickable(enabled = !reconnecting) {
@@ -660,24 +650,7 @@ fun AirPodsSettingsScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .pointerInput(Unit) {
-                                    detectTapGestures(
-                                        onTap = {
-                                            val now = System.currentTimeMillis()
-
-                                            if (now - lastTapTime.longValue > 400) {
-                                                tapCount.intValue = 0
-                                            }
-
-                                            tapCount.intValue++
-                                            lastTapTime.longValue = now
-
-                                            if (tapCount.intValue >= 5) {
-                                                tapCount.intValue = 0
-                                                activateDemoMode()
-                                            }
-                                        })
-                                }) {
+                                .then(demoTaps)) {
                             Text(
                                 text = stringResource(R.string.airpods_not_connected),
                                 style = MaterialTheme.typography.displaySmall,

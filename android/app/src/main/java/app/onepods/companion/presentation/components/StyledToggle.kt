@@ -52,13 +52,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.onepods.companion.presentation.theme.onePodsFamily
 import kotlinx.coroutines.launch
-import app.onepods.companion.R
 import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.OnePodsTheme
 import app.onepods.companion.presentation.theme.LocalDesignSystem
@@ -128,7 +126,7 @@ fun StyledToggle(
                 text = description, style = TextStyle(
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onBackground.copy(0.6f),
-                    fontFamily = FontFamily(Font(R.font.sf_pro)),
+                    fontFamily = onePodsFamily,
                 ), modifier = Modifier.padding(horizontal = 16.dp)
             )
         }

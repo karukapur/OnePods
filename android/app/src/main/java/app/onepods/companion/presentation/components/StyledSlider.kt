@@ -71,8 +71,6 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.Wallpapers.GREEN_DOMINATED_EXAMPLE
@@ -82,6 +80,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
+import app.onepods.companion.presentation.theme.onePodsFamily
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
@@ -94,7 +93,6 @@ import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import app.onepods.companion.R
 import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.OnePodsTheme
 import app.onepods.companion.presentation.theme.LocalDesignSystem
@@ -285,7 +283,7 @@ fun StyledSlider(
                     ) {
 
                         startIcon?.let {
-                            Text(it, fontFamily = FontFamily(Font(R.font.sf_pro)))
+                            Text(it, fontFamily = onePodsFamily)
                             Spacer(Modifier.width(12.dp))
                         }
 
@@ -317,7 +315,7 @@ fun StyledSlider(
 
                         endIcon?.let {
                             Spacer(Modifier.width(12.dp))
-                            Text(it, fontFamily = FontFamily(Font(R.font.sf_pro)))
+                            Text(it, fontFamily = onePodsFamily)
                         }
                     }
                 }
@@ -392,7 +390,7 @@ fun StyledSlider(
                                             fontSize = 16.sp,
                                             fontWeight = FontWeight.Normal,
                                             color = labelTextColor,
-                                            fontFamily = FontFamily(Font(R.font.sf_pro))
+                                            fontFamily = onePodsFamily
                                         )
                                     )
                                     Text(
@@ -401,7 +399,7 @@ fun StyledSlider(
                                             fontSize = 16.sp,
                                             fontWeight = FontWeight.Normal,
                                             color = labelTextColor,
-                                            fontFamily = FontFamily(Font(R.font.sf_pro))
+                                            fontFamily = onePodsFamily
                                         )
                                     )
                                 }
@@ -428,7 +426,7 @@ fun StyledSlider(
                                                 fontSize = 18.sp,
                                                 fontWeight = FontWeight.Normal,
                                                 color = accentColor,
-                                                fontFamily = FontFamily(Font(R.font.sf_pro))
+                                                fontFamily = onePodsFamily
                                             ),
                                             modifier = Modifier
                                                 .padding(horizontal = 12.dp)
@@ -480,7 +478,7 @@ fun StyledSlider(
                                                 fontSize = 18.sp,
                                                 fontWeight = FontWeight.Normal,
                                                 color = accentColor,
-                                                fontFamily = FontFamily(Font(R.font.sf_pro))
+                                                fontFamily = onePodsFamily
                                             ),
                                             modifier = Modifier
                                                 .padding(horizontal = 12.dp)
@@ -678,7 +676,7 @@ fun StyledSlider(
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = labelTextColor.copy(alpha = 0.6f),
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
+                                fontFamily = onePodsFamily
                             ),
                             modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp)
                         )
@@ -704,7 +702,7 @@ fun StyledSlider(
                                 color = (if (isSystemInDarkTheme()) Color.White else Color.Black).copy(
                                     alpha = 0.6f
                                 ),
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
+                                fontFamily = onePodsFamily
                             ),
                             modifier = Modifier
                                 .padding(horizontal = 18.dp, vertical = 4.dp)

@@ -18,6 +18,9 @@
 
 package app.onepods.companion.presentation.components
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
 import android.content.res.Configuration.UI_MODE_NIGHT_NO
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.graphics.RuntimeShader
@@ -38,7 +41,6 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedIconButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,14 +64,11 @@ import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -84,7 +83,6 @@ import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
 import kotlinx.coroutines.launch
-import app.onepods.companion.R
 import app.onepods.companion.presentation.theme.DesignSystem
 import app.onepods.companion.presentation.theme.LocalDesignSystem
 import app.onepods.companion.utils.inspectDragGestures
@@ -97,7 +95,8 @@ import kotlin.math.tanh
 @Composable
 fun StyledIconButton(
     modifier: Modifier = Modifier,
-    icon: String,
+    icon: ImageVector,
+    contentDescription: String,
     iconTint: Color = Color.Unspecified,
     surfaceColor: Color = Color.Unspecified,
     backdrop: LayerBackdrop = rememberLayerBackdrop(),
@@ -114,13 +113,7 @@ fun StyledIconButton(
                         enabled = enabled,
                         modifier = Modifier.size(52.dp)
                     ) {
-                        Text(
-                            text = icon,
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
-                            )
-                        )
+                        Icon(icon, contentDescription, modifier = Modifier.size(20.dp))
                     }
                 }
                 MaterialButtonStyle.Filled -> {
@@ -129,13 +122,7 @@ fun StyledIconButton(
                         enabled = enabled,
                         modifier = Modifier.size(52.dp)
                     ) {
-                        Text(
-                            text = icon,
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
-                            )
-                        )
+                        Icon(icon, contentDescription, modifier = Modifier.size(20.dp))
                     }
                 }
                 MaterialButtonStyle.Outlined -> {
@@ -144,13 +131,7 @@ fun StyledIconButton(
                         enabled = enabled,
                         modifier = Modifier.size(52.dp)
                     ) {
-                        Text(
-                            text = icon,
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
-                            )
-                        )
+                        Icon(icon, contentDescription, modifier = Modifier.size(20.dp))
                     }
                 }
                 MaterialButtonStyle.Normal -> {
@@ -159,13 +140,7 @@ fun StyledIconButton(
                         enabled = enabled,
                         modifier = Modifier.size(52.dp)
                     ) {
-                        Text(
-                            text = icon,
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.sf_pro))
-                            )
-                        )
+                        Icon(icon, contentDescription, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -404,14 +379,11 @@ half4 main(float2 coord) {
                     }
                     .size(with(density) { 48.sp.toDp() }),
             ) {
-                Text(
-                    text = icon,
-                    style = TextStyle(
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = if (iconTint.isSpecified) iconTint else if (darkMode) Color.White else Color.Black,
-                        fontFamily = FontFamily(Font(R.font.sf_pro))
-                    )
+                Icon(
+                    icon,
+                    contentDescription,
+                    modifier = Modifier.size(20.dp),
+                    tint = if (iconTint.isSpecified) iconTint else if (darkMode) Color.White else Color.Black
                 )
             }
         }
@@ -430,7 +402,8 @@ fun StyledIconButtonPreview() {
             RoundedCornerShape(28.dp)
         ), contentAlignment = Alignment.Center) {
         StyledIconButton(
-            icon = "􀍟",
+            icon = Icons.Outlined.Settings,
+            contentDescription = "Settings",
             onClick = { }
         )
     }

@@ -126,7 +126,8 @@ internal fun ScreenScaffold(
                     } else {
                         StyledIconButton(
                             onClick = { backStack.add(Screen.AppSettings) },
-                            icon = "􀍟",
+                            icon = Icons.Outlined.Settings,
+                            contentDescription = "Settings",
                             backdrop = scaffoldBackdrop
                         )
                     }
@@ -160,7 +161,8 @@ internal fun ScreenScaffold(
                                 Log.d("HeadTrackingScreen", "Head tracking stopped")
                             }
                         },
-                        icon = if (state.headTrackingActive) "􀊅" else "􀊃",
+                        icon = if (state.headTrackingActive) MaterialIcons.pause else Icons.Default.PlayArrow,
+                        contentDescription = if (state.headTrackingActive) "Pause" else "Play",
                         backdrop = scaffoldBackdrop
                     )
                 }
@@ -169,10 +171,11 @@ internal fun ScreenScaffold(
         else -> listOf()
     }
 
+    val connectedDashboard = currentScreen == Screen.AirPodsSettings && state.isLocallyConnected
     StyledScaffold(
         visible = currentScreen.showTopBar,
-        floating = (currentScreen == Screen.AirPodsSettings && state.isLocallyConnected) ||
-            currentScreen == Screen.AppSettings,
+        floating = connectedDashboard || currentScreen == Screen.AppSettings,
+        overArtwork = connectedDashboard,
         title = title,
         showBackButton = currentScreen != backStack.first(),
         onNavigateBack = {

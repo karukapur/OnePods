@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · 1 January 2027
+
+- Switched to Inter and restored project-generated gesture sounds.
+- Added offline license texts, attribution and release source packaging.
+
 
 ## 1.1.0-beta.3 · 30 December 2026
 

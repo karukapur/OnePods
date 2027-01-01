@@ -42,7 +42,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.onepods.companion.R
 
-val onePodsFamily = FontFamily(Font(R.font.sf_pro))
+val onePodsFamily = FontFamily(
+    (300..700 step 100).map { weight ->
+        Font(
+            R.font.inter,
+            weight = FontWeight(weight),
+            variationSettings = FontVariation.Settings(FontVariation.weight(weight))
+        )
+    }
+)
 
 val AppleTypography = Typography().run {
     copy(

@@ -228,8 +228,8 @@ fun AccessibilitySettingsScreen(viewModel: AirPodsViewModel, navigateToTranspare
             },
             valueRange = 0f..100f,
             snapPoints = listOf(75f),
-            startIcon = "\uDBC0\uDEA1",
-            endIcon = "\uDBC0\uDEA9",
+            startIcon = "−",
+            endIcon = "+",
             independent = true,
         )
 

@@ -4,7 +4,7 @@
 2. Compare the APK hash with the published value. On macOS use `shasum -a 256 OnePods-1.1.0-beta.2.apk`. On Linux use `sha256sum OnePods-1.1.0-beta.2.apk`.
 3. Open the APK on your phone. Allow installation from the chosen file manager if prompted. You can turn this permission off again after installation.
 4. Pair the AirPods in Android Bluetooth settings, open OnePods and allow Nearby devices. Enable notifications for alerts. Only enable overlays and phone access if you use those features.
-5. In Settings → Connection alerts, try Preview on Home screen. If your phone supports Live Updates, enable them for OnePods.
+5. In Settings → Connection alerts, enable Live connection alert, then return to your Home screen and reconnect your AirPods. If your phone supports Live Updates, enable them for OnePods.
 
 ## Switching from a personal build
 

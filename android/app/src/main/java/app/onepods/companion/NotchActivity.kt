@@ -12,10 +12,17 @@ import app.onepods.companion.presentation.overlays.NotchPreview
 import app.onepods.companion.presentation.theme.OnePodsTheme
 import app.onepods.companion.presentation.viewmodel.AirPodsViewModel
 import app.onepods.companion.services.ServiceManager
+import kotlinx.coroutines.CompletableDeferred
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 class NotchActivity : ComponentActivity() {
     private val model by viewModels<AirPodsViewModel>()
+    private val entered = CompletableDeferred<Unit>()
+
+    override fun onEnterAnimationComplete() {
+        super.onEnterAnimationComplete()
+        entered.complete(Unit)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +44,7 @@ class NotchActivity : ComponentActivity() {
                     request = model::requestAlertMode,
                     dismiss = ::finish,
                     startExpanded = true,
+                    awaitWindowEntry = { entered.await() },
                     onPresented = service::dismissConnectionAlert,
                     restorePill = {
                         if (model.uiState.value.isLocallyConnected) service.showConnectionAlert()
